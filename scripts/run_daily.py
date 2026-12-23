@@ -10,7 +10,7 @@ import sys, json, argparse, pathlib
 from datetime import datetime, timezone
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
-from propmodel import nba_model as M, predlog, scoreboard, market, staking, data
+from propmodel import nba_model as M, predlog, scoreboard, market, staking, data, correction
 from propmodel.config import DATA, BLEND, LIMITS
 
 STATE = DATA / 'blend_state.json'
@@ -37,21 +37,44 @@ def weekly_refit(sport, today):
     return cur['current'], f'refit on {fit["n"]} props'
 
 
-def project(date, lineups, spreads, b, t):
-    tabs = M.team_tables(t[t.game_date < date])
+PLAY_P = {'Prob': 0.85, 'Ques': 0.5, 'GTD': 0.5, 'Doubt': 0.15}   # chance a listed player suits up
+K_SCEN = 8
+
+
+def project(date, lineups, spreads, b, t, seed=11):
+    """Project every player. Questionable players are handled with weighted lineup scenarios: each of
+    K_SCEN scenarios samples who plays (Prob 85%, Ques 50%, Doubt 15%), both teams are projected and the
+    whole game is simulated together (shared pace and team scoring factors); each player's chances are
+    averaged over the scenarios in which he plays."""
+    tabs = M.team_tables(t[t.game_date < date]); rng = np.random.default_rng(seed)
     prev = (pd.Timestamp(date) - pd.Timedelta(days=1)).strftime('%Y-%m-%d'); pp = set(b[b.game_date == prev].team)
-    rows = []
+    out_rows = []
     for gi, g in enumerate(lineups):
         tm = [RW.get(x, x) for x in g['teams']]
+        sides = []
         for i, side in enumerate(g['lists']):
-            team, opp = tm[i], tm[1 - i]
-            st = [x[0] for x in side[:5]]; out = [x[0] for x in side if x[1] in ('Out', 'Doubt', 'OFS')]
-            q = {M.norm(x[0]) for x in side if x[1] == 'Ques'}
-            a = M.project_team(b, team, opp, date, tabs, out=out, starters=st, b2b=team in pp, spread=spreads.get(team))
-            a = M.sim_probs(a, n=20000)
-            a['game'] = f'{tm[0]} @ {tm[1]}'; a['gi'] = gi; a['ques'] = a.key.isin(q); a['b2b'] = team in pp
-            rows.append(a)
-    return pd.concat(rows, ignore_index=True)
+            st = [x[0] for x in side[:5]]
+            sure_out = [x[0] for x in side if x[1] in ('Out', 'OFS')]
+            maybe = {x[0]: PLAY_P[x[1]] for x in side if x[1] in PLAY_P}
+            sides.append((tm[i], tm[1 - i], st, sure_out, maybe))
+        n_scen = K_SCEN if any(s[4] for s in sides) else 1
+        acc = []
+        for k in range(n_scen):
+            parts = []
+            for team, opp, st, sure_out, maybe in sides:
+                outs = list(sure_out) + [p for p, q in maybe.items() if (rng.random() > q if n_scen > 1 else q < 0.5)]
+                a = M.project_team(b, team, opp, date, tabs, out=outs, starters=[x for x in st if x not in outs], b2b=team in pp, spread=spreads.get(team))
+                a['ques'] = a.key.isin({M.norm(p) for p, q in maybe.items() if q < 0.85}); parts.append(a)
+            a = pd.concat(parts, ignore_index=True)
+            probs, _ = M.sim_game(a, n=max(4000, 20000 // n_scen), seed=seed + 31 * gi + k)
+            acc.append(a.drop(columns=[c for c in a.columns if c.startswith('r_')]).merge(probs, on='key'))
+        AC = pd.concat(acc, ignore_index=True)
+        num = AC.select_dtypes('number').columns
+        R = AC.groupby('key', as_index=False).agg({**{c: 'mean' for c in num}, 'name': 'first', 'team': 'first', 'pos': 'first', 'ques': 'max'})
+        R['scenarios_played'] = AC.groupby('key').size().reindex(R.key).values; R['scenarios'] = n_scen
+        R['game'] = f'{tm[0]} @ {tm[1]}'; R['gi'] = gi; R['b2b'] = R.team.isin(pp)
+        out_rows.append(R)
+    return pd.concat(out_rows, ignore_index=True)
 
 
 def parse_prices(path):
@@ -67,7 +90,7 @@ def parse_prices(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True); ap.add_argument('--lineups', required=True); ap.add_argument('--spreads', default='{}')
-    ap.add_argument('--prices'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
+    ap.add_argument('--prices', nargs='+'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
     a = ap.parse_args()
     paths = data.nba_paths() if a.no_fetch else data.fetch_nba()
     b, t = M.load(paths['box'], paths['team'])
@@ -75,14 +98,18 @@ def main():
     params, note = weekly_refit('nba', a.date); print('blend', params, note)
     A, B, W = params['A'], params['B'], params['W']
     R = project(a.date, json.load(open(a.lineups)), json.loads(a.spreads), b, t)
+    cw = DATA / 'backtests' / 'nba_correction.json'
+    if cw.exists():   # correction layer (kept because it improved held-out log loss; see docs/BACKTEST.md)
+        R = correction.correct_frame(R, json.load(open(cw))['weights_live'])
     projdir = DATA / 'projections'; projdir.mkdir(exist_ok=True)
-    R.drop(columns=[c for c in R.columns if c.startswith('r_')]).to_csv(projdir / f'{a.date}_nba.csv', index=False)
+    R.to_csv(projdir / f'{a.date}_nba.csv', index=False)
     h = b[b.game_date < a.date]
     created = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     rows = []
     # 1) every priced bet365 rung, when a snapshot exists
+    stopped = scoreboard.stopped_bands()
     if a.prices:
-        P = parse_prices(a.prices); P['key'] = P.player.map(M.norm)
+        P = pd.concat([parse_prices(x) for x in a.prices], ignore_index=True); P['key'] = P.player.map(M.norm)
         for _, p in P.iterrows():
             r = R[R.key == p.key]
             if r.empty: continue
@@ -90,6 +117,7 @@ def main():
             if np.isnan(mp): continue
             imp = market.implied(p.price); bp = float(market.blend(mp, imp, A, B, W))
             stake, ev = staking.kelly_stake(bp, p.price)
+            if ('nba', p.market, scoreboard._band(p.price)) in stopped: stake = 0.0
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=p.market, threshold=p.threshold,
                              model_p=mp, price=p.price, price_time=a.price_time or created, implied=imp, market_p=float(market.market_prob(imp, A, B)),
                              blend_p=bp, edge=ev, stake=stake, list='ladder', model_version='nba-v6'))
@@ -125,7 +153,7 @@ def main():
     print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})
     money = staking.money_allowed(sb); print('money allowed:', money)
     L = predlog.read(); today = L[(L.game_date == a.date) & (L.sport == 'nba')]
-    bets = today[(today.stake > 0)] if money else today.iloc[0:0]
+    bets = staking.allocate(today[(today.stake > 0)]) if money else today.iloc[0:0]
     picks = today[today.list.isin(['one_per_game', 'dd_per_game'])]
     outdir = DATA / 'picks'; outdir.mkdir(exist_ok=True)
     picks.to_csv(outdir / f'{a.date}_nba_tracked.csv', index=False); bets.to_csv(outdir / f'{a.date}_nba_bets.csv', index=False)

@@ -5,7 +5,9 @@ import pandas as pd
 from propmodel import nba_model as M, backtest as BT
 from propmodel.config import RAW, BACKTESTS
 CONFIGS = {'full': {}, 'no_opponent': {'use_opp': False}, 'no_pace': {'use_pace': False}, 'no_usage_bump': {'use_usage': False},
-           'slower_decay': {'decay': 0.98}, 'faster_decay': {'decay': 0.90}}
+           'slower_decay': {'decay': 0.98}, 'faster_decay': {'decay': 0.90},
+           'whole_game': {'game_sd': 0.04, 'team_sd': 0.04}, 'whole_game_small': {'game_sd': 0.025, 'team_sd': 0.025},
+           'absorb_04': {'absorb': 0.4}, 'absorb_08': {'absorb': 0.8}, 'min_decay_07': {'min_decay': 0.7}, 'min_decay_09': {'min_decay': 0.9}}
 WINDOWS = [('2025-26', RAW / 'nba/player_box_2026.csv', RAW / 'nba/team_box_2026.csv', '2025-11-15', '2026-04-12'),
            ('2026-27', RAW / 'nba/player_box_2027.csv', RAW / 'nba/team_box_2027.csv', '2026-11-01', '2026-12-31')]
 names = sys.argv[1:] or list(CONFIGS)
@@ -23,4 +25,5 @@ for name in names:
     res = BT.score(R)
     if name == 'full': R.to_csv(BACKTESTS / 'nba_full_predictions.csv.gz', index=False)
     json.dump(res, open(BACKTESTS / f'nba_{name}.json', 'w'), indent=1)
-    print(name, f"{time.time()-t0:.0f}s nights {res['_nights']} players {res['_players']} logloss {res['_total_logloss']:.4f} pts_mae {res['_pts_mae']:.2f}", flush=True)
+    res['_min_mae'] = float((R['min'] - R.act_min).abs().mean()); json.dump(res, open(BACKTESTS / f'nba_{name}.json', 'w'), indent=1)
+    print(name, f"{time.time()-t0:.0f}s nights {res['_nights']} players {res['_players']} logloss {res['_total_logloss']:.4f} pts_mae {res['_pts_mae']:.2f} min_mae {res['_min_mae']:.2f}", flush=True)

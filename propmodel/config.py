@@ -14,7 +14,9 @@ LIMITS = dict(
     min_backtest_nights=60,           # walk-forward backtest length
     edge_threshold=0.05,              # bet only when blended edge (expected profit per $1) clears this
     kelly_fraction=0.25,              # fractional Kelly
-    kelly_cap=0.02,                   # never more than 2% of bankroll on one prop
+    kelly_cap=0.02,                   # never more than 2% of bankroll on one prop (or one game's props together)
+    daily_cap=0.05,                   # at most 5% of bankroll at risk per day
+    band_stop_after=150,              # stop picking in a prop-type/price band still losing after this many graded would-be bets
     bankroll=10.00,
 )
 

@@ -26,3 +26,50 @@ def scoreboard(log=None, sport=None):
     else:
         out['verdict'] = 'Blend does NOT beat bet365 after the target sample: recommend no money.'
     return out
+
+
+BANDS = [(-1e9, 100, 'favourite'), (100, 300, '+100 to +300'), (300, 900, '+301 to +900'), (900, 1e9, '+901 or longer')]
+
+
+def _band(price):
+    a = float(str(price).replace("'", '').replace('+', ''))
+    v = a if a > 0 else -10000 / abs(a) if a != 0 else 0
+    for lo, hi, name in BANDS:
+        if lo < v <= hi or (name == 'favourite' and a < 0): return name
+    return 'favourite'
+
+
+def by_band(log=None):
+    """Results by sport, prop type and price band on graded priced props. 'bets' are the props the
+    betting rule would have taken (blended edge >= threshold); a band is stopped once it has
+    band_stop_after graded bets and is still losing."""
+    log = predlog.read() if log is None else log
+    g = log[log.result.isin(['hit', 'miss']) & log.price.notna()].copy()
+    if g.empty: return pd.DataFrame()
+    g['y'] = (g.result == 'hit').astype(int); g['band'] = g.price.map(_band)
+    from .market import american_to_decimal
+    g['dec'] = g.price.map(american_to_decimal); g['bet'] = g.edge >= LIMITS['edge_threshold']
+    g['profit'] = np.where(g.y == 1, g.dec - 1, -1.0)
+    rows = []
+    for (sp, mk, bd), x in g.groupby(['sport', 'market', 'band']):
+        bt = x[x.bet]
+        rows.append(dict(sport=sp, market=mk, band=bd, props=len(x), model_logloss=log_loss(x.model_p, x.y), market_logloss=log_loss(x.market_p, x.y),
+                         blend_logloss=log_loss(x.blend_p, x.y), bets=len(bt), bet_roi=float(bt.profit.mean()) if len(bt) else np.nan,
+                         clv_bets=float(bt.clv.mean()) if len(bt) and bt.clv.notna().any() else np.nan,
+                         stopped=bool(len(bt) >= LIMITS['band_stop_after'] and bt.profit.mean() < 0)))
+    return pd.DataFrame(rows)
+
+
+def stopped_bands(log=None):
+    t = by_band(log)
+    return set() if t.empty else {(r.sport, r.market, r.band) for r in t.itertuples() if r.stopped}
+
+
+def clv_summary(log=None, sport=None):
+    log = predlog.read() if log is None else log
+    g = log[log.clv.notna()]
+    if sport: g = g[g.sport == sport]
+    bets = g[g.edge >= LIMITS['edge_threshold']]
+    return dict(priced_with_close=int(len(g)), mean_clv_all=float(g.clv.mean()) if len(g) else None,
+                would_be_bets=int(len(bets)), mean_clv_bets=float(bets.clv.mean()) if len(bets) else None,
+                share_bets_beating_close=float((bets.clv > 0).mean()) if len(bets) else None)

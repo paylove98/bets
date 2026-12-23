@@ -37,8 +37,9 @@ def main():
     qb_over = dict(x.split('=') for x in a.qb.split(',') if '=' in x)
     pbp_full = pd.read_parquet(paths['pbp'])
     rows, sims, gsum = [], {}, []
+    K = 6
     for gi, x in G.reset_index(drop=True).iterrows():
-        gm = f'{x.away_team} @ {x.home_team}'; qbs = {}
+        gm = f'{x.away_team} @ {x.home_team}'; qbs = {}; prep = {}
         for team, opp, home in [(x.away_team, x.home_team, 0), (x.home_team, x.away_team, 1)]:
             sp = x.spread_line if home else -x.spread_line; imp = x.total_line / 2 + sp / 2
             ti = M.team_inputs(f, tw, team, opp, week); pl = M.player_table(f, pbp, team, week, outk)
@@ -48,15 +49,28 @@ def main():
             qb_name = qb_over.get(team, top_qb.index[0] if len(top_qb) else '')
             qb_out = len(top_qb) > 0 and (M.norm(top_qb.index[0]) in outk or team in qb_over)
             qbs[team] = nfl_qb.qb_adjust(pbp_full, f, team, qb_name)
-            s = M.simulate(pl, ti, sp, imp, n=20000, seed=gi * 2 + home, qb_backup=qb_out)
-            for i, r in pl.iterrows():
-                d = dict(game=gm, time=x.gametime, team=team, name=r['name'], key=r.key, pos=r.pos, ques=r.key in qk,
-                         mu_tgt=s['tgt'][:, i].mean(), mu_rec=s['rec'][:, i].mean(), mu_ryd=s['ryd'][:, i].mean(), mu_car=s['car'][:, i].mean(),
-                         mu_rush=s['rush'][:, i].mean(), p_td=(s['td'][:, i] > 0).mean(), qb=qb_name, qb_backup=qb_out, spread=sp, imp=imp)
-                for t in range(1, 13): d[f'rec{t}'] = (s['rec'][:, i] >= t).mean()
-                for t in range(10, 200, 10): d[f'ryd{t}'] = (s['ryd'][:, i] >= t).mean()
-                for t in range(10, 200, 10): d[f'ru{t}'] = (s['rush'][:, i] >= t).mean()
-                rows.append(d)
+            prep[team] = (opp, home, sp, imp, ti, pl, qb_name, qb_out)
+        # weighted scenarios for questionable players (50% each); both teams share one game-script draw per simulated game
+        has_q = any(prep[t][5].key.isin(qk).any() for t in prep)
+        nsc = K if has_q else 1; n_each = 20000 // nsc; acc = []
+        srng = np.random.default_rng(500 + gi)
+        for k in range(nsc):
+            script = srng.normal(0, 1, n_each)
+            for team, (opp, home, sp, imp, ti, pl, qb_name, qb_out) in prep.items():
+                keep = pl[~pl.key.isin(qk) | (srng.random(len(pl)) < 0.5) if nsc > 1 else np.ones(len(pl), bool)].reset_index(drop=True)
+                s = M.simulate(keep, ti, sp, imp, n=n_each, seed=gi * 100 + k * 2 + home, qb_backup=qb_out, script=script, side=1 if home else -1)
+                for i, r in keep.iterrows():
+                    d = dict(game=gm, time=x.gametime, team=team, name=r['name'], key=r.key, pos=r.pos, ques=r.key in qk,
+                             mu_tgt=s['tgt'][:, i].mean(), mu_rec=s['rec'][:, i].mean(), mu_ryd=s['ryd'][:, i].mean(), mu_car=s['car'][:, i].mean(),
+                             mu_rush=s['rush'][:, i].mean(), p_td=(s['td'][:, i] > 0).mean(), qb=qb_name, qb_backup=qb_out, spread=sp, imp=imp)
+                    for t in range(1, 13): d[f'rec{t}'] = (s['rec'][:, i] >= t).mean()
+                    for t in range(10, 200, 10): d[f'ryd{t}'] = (s['ryd'][:, i] >= t).mean()
+                    for t in range(10, 200, 10): d[f'ru{t}'] = (s['rush'][:, i] >= t).mean()
+                    acc.append(d)
+        AC = pd.DataFrame(acc); num = [c for c in AC.columns if AC[c].dtype.kind in 'fi' and c not in ('spread', 'imp')]
+        Rg = AC.groupby('key', as_index=False).agg({**{c: 'mean' for c in num}, **{c: 'first' for c in ['game', 'time', 'team', 'name', 'pos', 'ques', 'qb', 'qb_backup', 'spread', 'imp']}})
+        Rg['scenarios'] = nsc
+        rows.extend(Rg.to_dict('records'))
         # game simulation (10,000 games) for score, totals and team stats
         projdir = DATA / 'projections'; projdir.mkdir(exist_ok=True)
         pd.DataFrame(rows).to_csv(projdir / f'{a.date}_nfl.csv', index=False)

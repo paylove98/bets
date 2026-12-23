@@ -10,12 +10,16 @@ LINES = [('pts', 'points', 15), ('pts', 'points', 20), ('pts', 'points', 25), ('
 
 
 def sim_fast(a, n=3000, seed=7):
-    """Vectorised version of nba_model.sim_probs for the lines above."""
+    """Vectorised simulation for the lines above, with the shared game/team factors of nba_model.sim_game."""
     rng = np.random.default_rng(seed); k = len(a)
-    m = np.clip(rng.normal(1, M.P['min_sd'], (k, n)), 0.3, 1.5)
+    g = np.clip(rng.normal(1, M.P['game_sd'], n), 0.7, 1.3)
+    teams = list(dict.fromkeys(a.team)); tf = {t: np.clip(rng.normal(1, M.P['team_sd'], n), 0.7, 1.3) for t in teams}
+    T = np.stack([tf[t] for t in a.team])
+    m = np.clip(rng.normal(1, M.P['min_sd'], (k, n)), 0.3, 1.5) * g[None, :]
     def nb(mu, r):
         return rng.poisson(rng.gamma(r, (np.maximum(mu, 0.05)[:, None] * m) / r))
-    pts, reb, ast = nb(a.mu_pts.values, M.P['r_pts']), nb(a.mu_reb.values, M.P['r_reb']), nb(a.mu_ast.values, M.P['r_ast'])
+    pts = nb(a.mu_pts.values * 1.0, M.P['r_pts']) if M.P['team_sd'] == 0 else rng.poisson(rng.gamma(M.P['r_pts'], (np.maximum(a.mu_pts.values, 0.05)[:, None] * m * T) / M.P['r_pts']))
+    reb, ast = nb(a.mu_reb.values, M.P['r_reb']), nb(a.mu_ast.values, M.P['r_ast'])
     out = {}
     for s, _, t in LINES:
         if s == 'dd':
@@ -36,14 +40,15 @@ def run(b, t, start, end, settings=None, n=3000):
             for gid, g in day.groupby('game_id'):
                 teams = g.team.unique()
                 if len(teams) != 2: continue
+                both = []
                 for tm in teams:
                     opp = [x for x in teams if x != tm][0]; act = g[g.team == tm]
                     a = M.project_team(b, tm, opp, d, tabs, active=act.athlete_display_name.tolist(),
                                        starters=act[act.starter == True].athlete_display_name.tolist(), b2b=tm in pp)
                     if a.empty: continue
-                    a = a.reset_index(drop=True); a = a.join(sim_fast(a, n=n))
-                    a = a.merge(act[['key', 'points', 'rebounds', 'assists', 'minutes']].rename(columns={'minutes': 'act_min'}), on='key')
-                    a['date'] = d; rows.append(a)
+                    both.append(a.merge(act[['key', 'points', 'rebounds', 'assists', 'minutes']].rename(columns={'minutes': 'act_min'}), on='key'))
+                if not both: continue
+                a = pd.concat(both, ignore_index=True); a = a.join(sim_fast(a, n=n)); a['date'] = d; rows.append(a)
         return pd.concat(rows, ignore_index=True)
     finally:
         M.P.clear(); M.P.update(old)

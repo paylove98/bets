@@ -7,7 +7,8 @@ import numpy as np, pandas as pd, re
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.6, cap=40.0, usage=0.5,
          r_pts=14.0, r_reb=9.0, r_ast=7.0, min_sd=0.13, b2b=0.97, recent_games=3,
-         use_opp=True, use_pace=True, use_usage=True, use_blowout=True, blowout_k=0.008)
+         use_opp=True, use_pace=True, use_usage=True, use_blowout=True, blowout_k=0.008,
+         game_sd=0.0, team_sd=0.0)
 
 def load(box_path, team_path):
     b = pd.read_csv(box_path, low_memory=False)
@@ -122,3 +123,26 @@ def sim_probs(a, n=20000, seed=7):
         r['dd'] = dd.mean(); r['td'] = (((pts >= 10).astype(int) + (reb >= 10) + (ast >= 10)) >= 3).mean()
         res.append(r)
     return a.merge(pd.DataFrame(res), on='key')
+
+
+def sim_game(a, n=20000, seed=7, pts_th=range(5, 51), reb_th=range(2, 21), ast_th=range(2, 16)):
+    """Simulate every player in one game together. Each simulated game draws one pace factor shared by
+    both teams (sd game_sd) and one scoring factor per team (sd team_sd), so teammates' and opponents'
+    stats move together; marginal probabilities stay close to sim_probs when the sds are small."""
+    rng = np.random.default_rng(seed); k = len(a)
+    g = np.clip(rng.normal(1, P['game_sd'], n), 0.7, 1.3)
+    teams = list(dict.fromkeys(a.team)); tf = {t: np.clip(rng.normal(1, P['team_sd'], n), 0.7, 1.3) for t in teams}
+    T = np.stack([tf[t] for t in a.team])                       # players x n
+    m = np.clip(rng.normal(1, P['min_sd'], (k, n)), 0.3, 1.5)
+    def nb(mu, r, extra):
+        return rng.poisson(rng.gamma(r, (np.maximum(mu, 0.05)[:, None] * m * extra) / r))
+    pts = nb(a.mu_pts.values, P['r_pts'], g[None, :] * T)
+    reb = nb(a.mu_reb.values, P['r_reb'], g[None, :])
+    ast = nb(a.mu_ast.values, P['r_ast'], g[None, :] * np.sqrt(T))
+    out = {'key': a.key.values}
+    for t in pts_th: out[f'pts{t}'] = (pts >= t).mean(1)
+    for t in reb_th: out[f'reb{t}'] = (reb >= t).mean(1)
+    for t in ast_th: out[f'ast{t}'] = (ast >= t).mean(1)
+    dd = ((pts >= 10).astype(int) + (reb >= 10) + (ast >= 10)) >= 2
+    out['dd'] = dd.mean(1); out['td'] = (((pts >= 10).astype(int) + (reb >= 10) + (ast >= 10)) >= 3).mean(1)
+    return pd.DataFrame(out), dict(pts=pts, reb=reb, ast=ast)

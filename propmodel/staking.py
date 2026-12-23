@@ -18,3 +18,19 @@ def money_allowed(scoreboard):
     """Money only after the model (blended) has beaten bet365 on enough graded, priced props."""
     return (scoreboard.get('n_priced', 0) >= LIMITS['min_graded_props_for_money']
             and scoreboard.get('blend_logloss', 9) < scoreboard.get('market_logloss', 0))
+
+
+def allocate(bets, bankroll=None, limits=LIMITS):
+    """Scale stakes so props that move together count as one bet: all bets in the same game share one
+    Kelly cap (2% of bankroll), and the whole day is capped at daily_cap (5% of bankroll)."""
+    bankroll = limits['bankroll'] if bankroll is None else bankroll
+    b = bets.copy()
+    if b.empty or b.stake.sum() == 0: return b
+    cap_g = limits['kelly_cap'] * bankroll
+    for g, idx in b.groupby('game').groups.items():
+        tot = b.loc[idx, 'stake'].sum()
+        if tot > cap_g: b.loc[idx, 'stake'] *= cap_g / tot
+    day = b.stake.sum(); cap_d = limits['daily_cap'] * bankroll
+    if day > cap_d: b['stake'] *= cap_d / day
+    b['stake'] = b.stake.round(2)
+    return b

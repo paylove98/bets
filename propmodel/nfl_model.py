@@ -5,7 +5,8 @@ TDs from implied team points split by red-zone shares. Real stats only (nflverse
 import numpy as np, pandas as pd, re
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 P = dict(dec=0.80, k_share=25.0, k_cr=30.0, k_ypr=25.0, k_ypc=60.0, k_opp=6.0, tgt_sd=6.5, car_sd=5.0,
-         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True)
+         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True,
+         script_t=3.0, script_c=2.5)
 CR0 = {'WR': .63, 'TE': .72, 'RB': .78, 'FB': .75, 'QB': .6}
 YPR0 = {'WR': 12.5, 'TE': 10.2, 'RB': 7.6, 'FB': 7.0, 'QB': 8.0}
 
@@ -64,14 +65,21 @@ def player_table(f, pbp, team, before_week, out_keys):
                          recent=bool(set(wk) & recent), last=int(wk[0]), gp=len(g), out=key in out_keys))
     return pd.DataFrame(rows)
 
-def simulate(pl, ti, spread_for, implied_pts, n=20000, seed=11, qb_backup=False):
+def simulate(pl, ti, spread_for, implied_pts, n=20000, seed=11, qb_backup=False, script=None, side=0):
     """pl: active players of one team; spread_for: points the team is favoured by (negative = underdog)."""
     rng = np.random.default_rng(seed)
     fac = ti['fac']
     mu_t = ti['tgt'] * fac['tgt'] ** 0.5 + P['spread_t'] * spread_for
     mu_c = ti['car'] * fac['car'] ** 0.5 + P['spread_c'] * spread_for
-    Tn = np.maximum(12, np.round(rng.normal(mu_t, P['tgt_sd'], n))).astype(int)
-    Cn = np.maximum(8, np.round(rng.normal(mu_c, P['car_sd'], n))).astype(int)
+    # whole-game link: `script` is one standard-normal draw per simulated game shared by both teams
+    # (positive = this side is winning: fewer targets, more carries); total spread of volume is unchanged
+    if script is not None and side != 0:
+        kt, kc = P['script_t'], P['script_c']
+        Tn = np.maximum(12, np.round(mu_t - side * kt * script + rng.normal(0, np.sqrt(max(P['tgt_sd'] ** 2 - kt ** 2, 1)), n))).astype(int)
+        Cn = np.maximum(8, np.round(mu_c + side * kc * script + rng.normal(0, np.sqrt(max(P['car_sd'] ** 2 - kc ** 2, 1)), n))).astype(int)
+    else:
+        Tn = np.maximum(12, np.round(rng.normal(mu_t, P['tgt_sd'], n))).astype(int)
+        Cn = np.maximum(8, np.round(rng.normal(mu_c, P['car_sd'], n))).astype(int)
     st = pl.sh_t.values.copy(); sc = pl.sh_c.values.copy()
     # renormalise the active players' shares (an injured starter's share goes to the players who are left;
     # before Dec 23 2026 it went to an unallocated 'other' bucket, which made projections run low)

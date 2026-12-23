@@ -7,7 +7,7 @@ from .config import PRED_LOG
 
 COLS = ['pred_id', 'created_at', 'sport', 'game_date', 'game', 'tip', 'player', 'team', 'market', 'threshold',
         'model_p', 'price', 'price_time', 'implied', 'market_p', 'blend_p', 'edge', 'price_to_beat', 'stake',
-        'list', 'model_version', 'result', 'actual', 'graded_at']
+        'list', 'model_version', 'result', 'actual', 'graded_at', 'close_price', 'close_time', 'clv']
 MARKETS = {'nba': ('pts', 'reb', 'ast', 'dd'), 'nfl': ('rec', 'ryd', 'rush', 'td')}
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 
@@ -19,8 +19,12 @@ def now():
 def read():
     if not PRED_LOG.exists():
         return pd.DataFrame(columns=COLS)
-    return pd.read_csv(PRED_LOG, dtype={'price': str, 'price_to_beat': str, 'result': str, 'graded_at': str, 'price_time': str,
-                                        'created_at': str, 'tip': str, 'list': str, 'model_version': str, 'stake': float})
+    df = pd.read_csv(PRED_LOG, dtype={'price': str, 'price_to_beat': str, 'result': str, 'graded_at': str, 'price_time': str,
+                                        'created_at': str, 'tip': str, 'list': str, 'model_version': str, 'stake': float,
+                                        'close_price': str, 'close_time': str})
+    for c in COLS:
+        if c not in df: df[c] = np.nan
+    return df[COLS]
 
 
 def append(rows, created_at=None):
@@ -86,5 +90,25 @@ def grade(nba_box=None, nfl_week=None, nfl_games=None):
             if a is None: log.loc[i, ['result', 'actual']] = ['void', np.nan]
             else: log.loc[i, ['result', 'actual']] = ['hit' if a >= row.threshold else 'miss', a]
             log.loc[i, 'graded_at'] = now(); n += 1
+    log.to_csv(PRED_LOG, index=False)
+    return n
+
+
+def attach_close(snapshot, sport, game_date, close_time=None):
+    """Closing-line value. `snapshot`: DataFrame of player, market, threshold, price captured shortly
+    before start. For every logged prediction on that date with an opening price, store the closing price
+    and clv = opening decimal / closing decimal - 1 (positive = the bet was taken at a better price than
+    the close, i.e. the market moved toward it)."""
+    from .market import american_to_decimal
+    log = read(); close_time = close_time or now(); n = 0
+    snap = snapshot.copy(); snap['k'] = snap.player.map(norm) + '|' + snap.market + '|' + snap.threshold.astype(int).astype(str)
+    snap = snap.drop_duplicates('k').set_index('k')
+    m = (log.sport == sport) & (log.game_date == game_date) & log.price.notna()
+    for i, row in log[m].iterrows():
+        k = norm(row.player) + '|' + row.market + '|' + str(int(row.threshold))
+        if k not in snap.index: continue
+        cp = snap.loc[k, 'price']
+        log.loc[i, ['close_price', 'close_time']] = [str(cp), close_time]
+        log.loc[i, 'clv'] = american_to_decimal(row.price) / american_to_decimal(cp) - 1; n += 1
     log.to_csv(PRED_LOG, index=False)
     return n
