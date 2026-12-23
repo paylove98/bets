@@ -1,4 +1,5 @@
-"""MNF Dec 14 2026: PIT @ JAX, play-by-play game simulation (10,000 games), built from 2026 nflverse play-by-play.
+"""NFL play-by-play game simulator. Usage: python nfl_gamesim.py HOME AWAY QB_JSON SEED DATA_DIR PROJ_CSV OUT_NPZ
+MNF Dec 14 2026: PIT @ JAX, play-by-play game simulation (10,000 games), built from 2026 nflverse play-by-play.
 
 Per play: pass or run (team neutral pass rate, adjusted for down/distance, score and clock); dropbacks can be sacks, scrambles,
 interceptions, completions or incompletions; yards come from each offence's own 2026 yardage distributions, scaled by the opposing
@@ -9,8 +10,9 @@ role shares (the anchored shares from this morning's v1.9 run), with each player
 import json, sys, numpy as np, pandas as pd
 rng = np.random.default_rng(int(sys.argv[4]))
 N = 10_000
-P = pd.read_parquet('/home/claude/data_nfl_1220/play_by_play_2026.parquet'); P = P[P.season_type == 'REG']
-ST = pd.read_csv('/home/claude/data_nfl_1220/stats_player_week_2026.csv', low_memory=False); ST = ST[ST.season_type == 'REG']
+DATA_DIR, PROJ_CSV, OUT_NPZ = sys.argv[5], sys.argv[6], sys.argv[7]
+P = pd.read_parquet(f'{DATA_DIR}/play_by_play_2026.parquet'); P = P[P.season_type == 'REG']
+ST = pd.read_csv(f'{DATA_DIR}/stats_player_week_2026.csv', low_memory=False); ST = ST[ST.season_type == 'REG']
 sc = P[P.play_type.isin(['pass', 'run']) & (P.two_point_attempt != 1)].copy()
 sc['drop'] = (sc.pass_attempt == 1) | (sc.qb_scramble == 1)
 HOME, AWAY = sys.argv[1], sys.argv[2]; QBA = json.loads(sys.argv[3])
@@ -58,7 +60,7 @@ def matchup(o, d):
     return m
 M = {AWAY: matchup(AWAY, HOME), HOME: matchup(HOME, AWAY)}
 # ---------- player roles (targets / carries from this morning's anchored v1.9 run; Dobbins (JAX) added, Hunter (JAX) added)
-PJ = pd.read_csv('/home/claude/proj/nfl7_proj_1220.csv')
+PJ = pd.read_csv(PROJ_CSV)
 ROLES = {}
 for t in (HOME, AWAY):
     pj = PJ[PJ.team == t]
@@ -227,5 +229,5 @@ tie = score[:, 0] == score[:, 1]
 pj = 0.57  # home side wins OT slightly more often (stronger offence at home)
 w = np.where(rng.random(N) < pj, 1, 0); pts = np.where(rng.random(N) < 0.62, 3, 6)
 score[tie, w[tie]] += pts[tie]
-np.savez_compressed(f'/home/claude/proj/gamesims_1220/{AWAY}@{HOME}.npz', score=score, **{f'TS_{k}': v for k, v in TS.items()})
+np.savez_compressed(OUT_NPZ, score=score, **{f'TS_{k}': v for k, v in TS.items()})
 print('iterations', it, 'unfinished', (~done).sum(), 'ties', tie.sum())

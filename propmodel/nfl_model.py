@@ -3,17 +3,16 @@ Per-team simulation with correlated volume: team targets/carries from recent vol
 player shares by recency-weighted share (Dirichlet), catches Binomial, yards gamma per catch/carry,
 TDs from implied team points split by red-zone shares. Real stats only (nflverse)."""
 import numpy as np, pandas as pd, re
-D = '/home/claude/data_nfl_1220'
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 P = dict(dec=0.80, k_share=25.0, k_cr=30.0, k_ypr=25.0, k_ypc=60.0, k_opp=6.0, tgt_sd=6.5, car_sd=5.0,
-         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105)
+         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True)
 CR0 = {'WR': .63, 'TE': .72, 'RB': .78, 'FB': .75, 'QB': .6}
 YPR0 = {'WR': 12.5, 'TE': 10.2, 'RB': 7.6, 'FB': 7.0, 'QB': 8.0}
 
-def load():
-    f = pd.read_csv(f'{D}/stats_player_week_2026.csv', low_memory=False)
+def load(paths):
+    f = pd.read_csv(paths['week'], low_memory=False)
     f = f[f.season_type == 'REG'].copy(); f['key'] = f.player_display_name.map(norm)
-    pbp = pd.read_parquet(f'{D}/play_by_play_2026.parquet', columns=['game_id', 'week', 'posteam', 'defteam', 'yardline_100', 'play_type',
+    pbp = pd.read_parquet(paths['pbp'], columns=['game_id', 'week', 'posteam', 'defteam', 'yardline_100', 'play_type',
                           'receiver_player_name', 'receiver_player_id', 'rusher_player_id', 'pass_attempt', 'rush_attempt', 'two_point_attempt'])
     return f, pbp
 
@@ -74,8 +73,12 @@ def simulate(pl, ti, spread_for, implied_pts, n=20000, seed=11, qb_backup=False)
     Tn = np.maximum(12, np.round(rng.normal(mu_t, P['tgt_sd'], n))).astype(int)
     Cn = np.maximum(8, np.round(rng.normal(mu_c, P['car_sd'], n))).astype(int)
     st = pl.sh_t.values.copy(); sc = pl.sh_c.values.copy()
-    st = st / max(st.sum(), 0.97) * 0.97 if st.sum() < 0.97 else st / st.sum() * 0.99
-    sc = sc / max(sc.sum(), 0.97) * 0.97 if sc.sum() < 0.97 else sc / sc.sum() * 0.99
+    # renormalise the active players' shares (an injured starter's share goes to the players who are left;
+    # before Dec 23 2026 it went to an unallocated 'other' bucket, which made projections run low)
+    if P['renorm']:
+        st = st / st.sum() * P['share_total']; sc = sc / sc.sum() * P['share_total']
+    else:   # pre-Dec 23 behaviour, kept for the backtest comparison
+        st = st if st.sum() < 0.97 else st / st.sum() * 0.99; sc = sc if sc.sum() < 0.97 else sc / sc.sum() * 0.99
     # Dirichlet shares with an "other" bucket
     at = np.append(st, 1 - st.sum()) * P['conc_t']; ac = np.append(sc, max(1 - sc.sum(), 1e-3)) * P['conc_c']
     Sh_t = rng.dirichlet(np.maximum(at, 1e-3), n)[:, :-1]; Sh_c = rng.dirichlet(np.maximum(ac, 1e-3), n)[:, :-1]

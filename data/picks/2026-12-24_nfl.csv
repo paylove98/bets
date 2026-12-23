@@ -1,0 +1,8 @@
+pred_id,created_at,sport,game_date,game,tip,player,team,market,threshold,model_p,price,price_time,implied,market_p,blend_p,edge,price_to_beat,stake,list,model_version,result,actual,graded_at
+nfl|2026-12-24|nicocollins|rec|3|receptions_call|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,Nico Collins,HOU,rec,3,0.70915,,,,,,,+117,,receptions_call,nfl-v7,pending,,
+nfl|2026-12-24|devontasmith|rec|3|receptions_call|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,DeVonta Smith,PHI,rec,3,0.71215,,,,,,,+116,,receptions_call,nfl-v7,pending,,
+nfl|2026-12-24|makailemon|rec|4|receptions_sleeper|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,Makai Lemon,PHI,rec,4,0.3564,,,,,,,+449,,receptions_sleeper,nfl-v7,pending,,
+nfl|2026-12-24|nicocollins|ryd|80|long_shot|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,Nico Collins,HOU,ryd,80,0.21885,,,,,,,+864,,long_shot,nfl-v7,pending,,
+nfl|2026-12-24|devontasmith|ryd|80|long_shot|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,DeVonta Smith,PHI,ryd,80,0.21525,,,,,,,+881,,long_shot,nfl-v7,pending,,
+nfl|2026-12-24|nicocollins|td|1|td_sleeper|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,Nico Collins,HOU,td,1,0.28065,,,,,,,+628,,td_sleeper,nfl-v7,pending,,
+nfl|2026-12-24|woodymarks|td|1|td_most_likely|,2026-12-23T20:48:35Z,nfl,2026-12-24,HOU @ PHI,20:15,Woody Marks,HOU,td,1,0.35055,,,,,,,+460,,td_most_likely,nfl-v7,pending,,
