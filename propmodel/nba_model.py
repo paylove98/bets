@@ -1,0 +1,124 @@
+"""NBA player-prop model (v6, rebuilt Dec 18 2026 after a workspace reset).
+Projection: minutes (recency-weighted, lineup redistribution) x per-minute rates (recency-weighted, shrunk)
+x opponent allowance x pace; usage bump when scorers are out. Probabilities by simulation with a shared minutes shock
+and negative-binomial counts. Real box scores only."""
+import numpy as np, pandas as pd, re
+
+norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
+P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.6, cap=40.0, usage=0.5,
+         r_pts=14.0, r_reb=9.0, r_ast=7.0, min_sd=0.13, b2b=0.97, recent_games=3,
+         use_opp=True, use_pace=True, use_usage=True, use_blowout=True, blowout_k=0.008)
+
+def load(box_path, team_path):
+    b = pd.read_csv(box_path, low_memory=False)
+    t = pd.read_csv(team_path, low_memory=False)
+    b = b[b.minutes.notna() & (b.minutes > 0)].copy()
+    b['team'] = b.team_abbreviation; b['opp'] = b.opponent_team_abbreviation
+    b['key'] = b.athlete_display_name.map(norm)
+    t['poss'] = t.field_goals_attempted - t.offensive_rebounds + t.turnovers + 0.44 * t.free_throws_attempted
+    return b, t
+
+def team_tables(t):
+    """Per team: pace, and allowance factors for pts/reb/ast (opponent stats vs league)."""
+    o = t[['game_id', 'team_abbreviation', 'team_score', 'total_rebounds', 'assists', 'poss']].rename(
+        columns={'team_abbreviation': 'opp', 'team_score': 'opp_pts', 'total_rebounds': 'opp_reb', 'assists': 'opp_ast', 'poss': 'opp_poss'})
+    m = t.merge(o, on='game_id'); m = m[m.team_abbreviation != m.opp]
+    m['pace'] = (m.poss + m.opp_poss) / 2
+    g = m.groupby('team_abbreviation').agg(n=('game_id', 'count'), pace=('pace', 'mean'),
+        a_pts=('opp_pts', 'sum'), a_reb=('opp_reb', 'sum'), a_ast=('opp_ast', 'sum'), a_poss=('opp_poss', 'sum'))
+    lg_pace = m.pace.mean()
+    L = {s: m[f'opp_{s}'].sum() / m.opp_poss.sum() for s in ['pts', 'reb', 'ast']}
+    out = {}
+    for tm, r in g.iterrows():
+        w = r.n / (r.n + P['k_opp'])
+        f = {s: 1 + w * ((r[f'a_{s}'] / r.a_poss) / L[s] - 1) for s in ['pts', 'reb', 'ast']}
+        f['pace'] = 1 + w * (r.pace / lg_pace - 1)
+        out[tm] = f
+    return out
+
+def player_base(b, team, asof):
+    """Recency-weighted minutes and per-minute rates for players of `team` from games before `asof`."""
+    h = b[(b.game_date < asof)]
+    tg = h[h.team == team].sort_values('game_date')
+    gids = tg.drop_duplicates('game_id').game_id.tolist()[::-1]  # most recent first
+    rec = set(gids[:P['recent_games']])
+    lg = {s: h[s].sum() / h.minutes.sum() for s in ['points', 'rebounds', 'assists']}
+    rows = []
+    for key, g in tg.groupby('key'):
+        g = g.sort_values('game_date', ascending=False)
+        k = np.arange(len(g))
+        wm = P['min_decay'] ** k; wr = P['decay'] ** k
+        mins = float((wm * g.minutes).sum() / wm.sum())
+        # team games missed lately pull minutes expectation only via the lineup step, not here
+        totm = float((wr * g.minutes).sum())
+        rate = {}
+        for s in ['points', 'rebounds', 'assists']:
+            obs = float((wr * g[s]).sum())
+            # positional prior: player's own season rate shrunk to league
+            rate[s] = (obs + P['k_rate'] * lg[s] * pos_mult(g, s)) / (totm + P['k_rate'])
+        rows.append(dict(key=key, name=g.athlete_display_name.iloc[0], team=team, pos=g.athlete_position_abbreviation.iloc[0],
+                         base_min=mins, gp=len(g), recent=bool(set(g.game_id) & rec), last=g.game_date.iloc[0],
+                         starter_rate=float(g.starter.head(5).mean()), **{f'r_{s}': v for s, v in rate.items()}))
+    return pd.DataFrame(rows)
+
+def pos_mult(g, s):
+    p = str(g.athlete_position_abbreviation.iloc[0])
+    return {'points': {'G': 1.0, 'F': 0.97, 'C': 0.95}, 'rebounds': {'G': 0.65, 'F': 1.05, 'C': 1.55},
+            'assists': {'G': 1.55, 'F': 0.8, 'C': 0.7}}[s].get(p[:1] if p else 'F', 1.0)
+
+def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b=False, spread=None):
+    """out: names ruled out; active: if given, the exact set of names who play (backtest); starters: confirmed starters."""
+    d = player_base(b, team, asof)
+    if d.empty: return d
+    outk = {norm(n) for n in out}; stk = {norm(n) for n in starters}
+    if active is not None:
+        ak = {norm(n) for n in active}
+        d['plays'] = d.key.isin(ak)
+    else:
+        d['plays'] = (d.recent | d.key.isin(stk)) & ~d.key.isin(outk)
+    # full-strength reference (rotation that has been playing lately) for the usage bump
+    ref = d[d.recent & (d.base_min >= 8)]
+    ref_pts = float((ref.base_min * ref.r_points).sum())
+    a = d[d.plays].copy()
+    a.loc[a.key.isin(stk), 'base_min'] = np.maximum(a.loc[a.key.isin(stk), 'base_min'], 24.0)
+    resid = 240.0 - a.base_min.sum()
+    if resid > 0:
+        w = a.base_min.clip(lower=0) ** 1.5; w = w / w.sum()
+        a['min'] = np.minimum(a.base_min + P['absorb'] * resid * w, P['cap'])
+    else:
+        a['min'] = a.base_min * (240.0 / a.base_min.sum()) ** 0.6
+    if b2b: a['min'] *= P['b2b']
+    if spread is not None and P['use_blowout']:
+        st_mask = a.key.isin(stk)
+        a.loc[st_mask, 'min'] *= 1 - P['blowout_k'] * max(0, abs(spread) - 6)
+    cur_pts = float((a['min'] * a.r_points).sum())
+    bump = (ref_pts / cur_pts) if cur_pts > 0 else 1.0
+    bump = 1 + P['usage'] * (np.clip(bump, 0.85, 1.35) - 1) if P['use_usage'] else 1.0
+    f = tabs.get(opp, {'pts': 1, 'reb': 1, 'ast': 1, 'pace': 1}) if P['use_opp'] else {'pts': 1, 'reb': 1, 'ast': 1, 'pace': 1}
+    fp = tabs.get(team, {'pace': 1})['pace']
+    pace = (tabs.get(opp, {'pace': 1})['pace'] + fp) / 2 if P['use_pace'] else 1.0
+    a['mu_pts'] = a['min'] * a.r_points * f['pts'] * pace * bump
+    a['mu_reb'] = a['min'] * a.r_rebounds * f['reb'] * pace
+    a['mu_ast'] = a['min'] * a.r_assists * f['ast'] * pace * (1 + 0.5 * (bump - 1))
+    a['opp'] = opp
+    return a
+
+def nb(rng, mu, r, size):
+    lam = rng.gamma(r, mu / r, size=size)
+    return rng.poisson(lam)
+
+def sim_probs(a, n=20000, seed=7):
+    rng = np.random.default_rng(seed); res = []
+    for _, x in a.iterrows():
+        m = np.clip(rng.normal(1, P['min_sd'], n), 0.3, 1.5)
+        pts = nb(rng, max(x.mu_pts, 0.05) * m, P['r_pts'], n)
+        reb = nb(rng, max(x.mu_reb, 0.05) * m, P['r_reb'], n)
+        ast = nb(rng, max(x.mu_ast, 0.05) * m, P['r_ast'], n)
+        dd = ((pts >= 10).astype(int) + (reb >= 10) + (ast >= 10)) >= 2
+        r = dict(key=x.key)
+        for t in range(5, 51): r[f'pts{t}'] = (pts >= t).mean()
+        for t in range(2, 21): r[f'reb{t}'] = (reb >= t).mean()
+        for t in range(2, 16): r[f'ast{t}'] = (ast >= t).mean()
+        r['dd'] = dd.mean(); r['td'] = (((pts >= 10).astype(int) + (reb >= 10) + (ast >= 10)) >= 3).mean()
+        res.append(r)
+    return a.merge(pd.DataFrame(res), on='key')

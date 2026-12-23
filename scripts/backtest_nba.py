@@ -1,0 +1,26 @@
+"""Walk-forward NBA backtest with feature on/off tests. Usage: python scripts/backtest_nba.py [config ...]"""
+import sys, json, pathlib, time
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import pandas as pd
+from propmodel import nba_model as M, backtest as BT
+from propmodel.config import RAW, BACKTESTS
+CONFIGS = {'full': {}, 'no_opponent': {'use_opp': False}, 'no_pace': {'use_pace': False}, 'no_usage_bump': {'use_usage': False},
+           'slower_decay': {'decay': 0.98}, 'faster_decay': {'decay': 0.90}}
+WINDOWS = [('2025-26', RAW / 'nba/player_box_2026.csv', RAW / 'nba/team_box_2026.csv', '2025-11-15', '2026-04-12'),
+           ('2026-27', RAW / 'nba/player_box_2027.csv', RAW / 'nba/team_box_2027.csv', '2026-11-01', '2026-12-31')]
+names = sys.argv[1:] or list(CONFIGS)
+data = {}
+for lab, bp, tp, s, e in WINDOWS:
+    b, t = M.load(bp, tp)
+    if 'season_type' in b: b = b[b.season_type == 2]
+    data[lab] = (b, t, s, e)
+BACKTESTS.mkdir(parents=True, exist_ok=True)
+for name in names:
+    t0 = time.time(); parts = []
+    for lab, (b, t, s, e) in data.items():
+        R = BT.run(b, t, s, e, CONFIGS[name]); R = BT.baseline_probs(b, R); R['season'] = lab; parts.append(R)
+    R = pd.concat(parts, ignore_index=True)
+    res = BT.score(R)
+    if name == 'full': R.to_csv(BACKTESTS / 'nba_full_predictions.csv.gz', index=False)
+    json.dump(res, open(BACKTESTS / f'nba_{name}.json', 'w'), indent=1)
+    print(name, f"{time.time()-t0:.0f}s nights {res['_nights']} players {res['_players']} logloss {res['_total_logloss']:.4f} pts_mae {res['_pts_mae']:.2f}", flush=True)

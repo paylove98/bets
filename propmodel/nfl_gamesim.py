@@ -1,0 +1,231 @@
+"""MNF Dec 14 2026: PIT @ JAX, play-by-play game simulation (10,000 games), built from 2026 nflverse play-by-play.
+
+Per play: pass or run (team neutral pass rate, adjusted for down/distance, score and clock); dropbacks can be sacks, scrambles,
+interceptions, completions or incompletions; yards come from each offence's own 2026 yardage distributions, scaled by the opposing
+defence (shrunk to league average), home field, the QB change (Mason Rudolph, PIT) and rain. Targets and carries go to players by
+role shares (the anchored shares from this morning's v1.9 run), with each player's own catch rate and yards per catch/carry (shrunk).
+4th downs, field goals (distance curve), punts, kickoffs, turnovers and the clock are simulated; ties go to a simple overtime.
+"""
+import json, sys, numpy as np, pandas as pd
+rng = np.random.default_rng(int(sys.argv[4]))
+N = 10_000
+P = pd.read_parquet('/home/claude/data_nfl_1220/play_by_play_2026.parquet'); P = P[P.season_type == 'REG']
+ST = pd.read_csv('/home/claude/data_nfl_1220/stats_player_week_2026.csv', low_memory=False); ST = ST[ST.season_type == 'REG']
+sc = P[P.play_type.isin(['pass', 'run']) & (P.two_point_attempt != 1)].copy()
+sc['drop'] = (sc.pass_attempt == 1) | (sc.qb_scramble == 1)
+HOME, AWAY = sys.argv[1], sys.argv[2]; QBA = json.loads(sys.argv[3])
+K = 300  # shrink (plays) for team rates
+
+def shrink(x, n, lg, k): return (x * n + lg * k) / (n + k)
+# ---------- league baselines
+D = sc[sc['drop']]; R = sc[(sc.rush_attempt == 1) & (sc.qb_scramble != 1)]
+att = D[(D.sack != 1) & (D.qb_scramble != 1)]
+LG = dict(sack=D.sack.mean(), scr=(D.qb_scramble == 1).mean(), intr=att.interception.mean(), comp=att.complete_pass.mean(),
+          ypc=att[att.complete_pass == 1].yards_gained.mean(), ypr=R.yards_gained.mean(), fum=R.fumble_lost.mean(), fumc=att[att.complete_pass == 1].fumble_lost.mean())
+neutral = sc[(sc.down <= 3) & (sc.qtr <= 3) & (sc.score_differential.abs() <= 7)]
+def team(t):
+    o, d = sc[sc.posteam == t], sc[sc.defteam == t]
+    oD, dD = o[o['drop']], d[d['drop']]; oa, da = att[att.posteam == t], att[att.defteam == t]
+    oR, dR = R[R.posteam == t], R[R.defteam == t]
+    T = dict(
+        prate=neutral[neutral.posteam == t]['drop'].mean(),
+        sack=shrink(oD.sack.mean(), len(oD), LG['sack'], K), dsack=shrink(dD.sack.mean(), len(dD), LG['sack'], K),
+        scr=shrink((oD.qb_scramble == 1).mean(), len(oD), LG['scr'], K),
+        intr=shrink(oa.interception.mean(), len(oa), LG['intr'], K), dint=shrink(da.interception.mean(), len(da), LG['intr'], K),
+        comp=shrink(oa.complete_pass.mean(), len(oa), LG['comp'], K), dcomp=shrink(da.complete_pass.mean(), len(da), LG['comp'], K),
+        ypc=shrink(oa[oa.complete_pass == 1].yards_gained.mean(), oa.complete_pass.sum(), LG['ypc'], 150),
+        dypc=shrink(da[da.complete_pass == 1].yards_gained.mean(), da.complete_pass.sum(), LG['ypc'], 150),
+        ypr=shrink(oR.yards_gained.mean(), len(oR), LG['ypr'], 200), dypr=shrink(dR.yards_gained.mean(), len(dR), LG['ypr'], 200),
+        compY=oa[oa.complete_pass == 1].yards_gained.values.astype(float), rushY=oR.yards_gained.values.astype(float))
+    return T
+TM = {t: team(t) for t in (HOME, AWAY)}
+SCRY = D[D.qb_scramble == 1].yards_gained.values.astype(float); SACKY = D[D.sack == 1].yards_gained.values.astype(float)
+KO = P[(P.drive_start_transition == 'KICKOFF') & P.play_type.isin(['pass', 'run', 'punt', 'field_goal'])].groupby(['game_id', 'drive']).yardline_100.first().dropna().values  # first scrimmage play after a kickoff (mean ~70)
+pu = P[(P.play_type == 'punt') & P.kick_distance.notna()]
+PNET = (pu.kick_distance.fillna(0) - pu.return_yards.fillna(0)).values; PFROM = pu.yardline_100.values
+# ---------- adjustments
+QB = {AWAY: QBA['away'], HOME: QBA['home']}
+RAIN = dict(comp=1.0, ypc=1.0, fum=1.0, prate=0.0, fg=0.0)
+HFA = {HOME: 1.02, AWAY: 0.98}
+def matchup(o, d):
+    a, b = TM[o], TM[d]
+    m = dict(prate=a['prate'] + RAIN['prate'],
+             sack=a['sack'] * b['dsack'] / LG['sack'] * QB[o]['sack'], scr=a['scr'],
+             intr=a['intr'] * b['dint'] / LG['intr'] * QB[o]['intr'],
+             comp=min(0.8, a['comp'] * b['dcomp'] / LG['comp'] * QB[o]['comp'] * RAIN['comp']),
+             yc=(b['dypc'] / LG['ypc']) * QB[o]['ypc'] * RAIN['ypc'] * HFA[o],  # multiplies the offence's own completion yards
+             yr=(b['dypr'] / LG['ypr']) * HFA[o], fum=LG['fum'] * RAIN['fum'], fumc=LG['fumc'] * RAIN['fum'])
+    return m
+M = {AWAY: matchup(AWAY, HOME), HOME: matchup(HOME, AWAY)}
+# ---------- player roles (targets / carries from this morning's anchored v1.9 run; Dobbins (JAX) added, Hunter (JAX) added)
+PJ = pd.read_csv('/home/claude/proj/nfl7_proj_1220.csv')
+ROLES = {}
+for t in (HOME, AWAY):
+    pj = PJ[PJ.team == t]
+    tg = {r['name']: r.mu_tgt for _, r in pj.iterrows() if r.mu_tgt >= 0.3}
+    ca = {r['name']: r.mu_car for _, r in pj.iterrows() if r.mu_car >= 0.3}
+    ca[QBA['qbname_' + ('home' if t == HOME else 'away')]] = 2.0
+    ROLES[t] = dict(tgt=tg, car=ca)
+def pstats(name, team):
+    g = ST[ST.player_display_name == name]
+    tg, rc, ry, ca, ru = (g[c].fillna(0).sum() for c in ('targets', 'receptions', 'receiving_yards', 'carries', 'rushing_yards'))
+    return tg, rc, ry, ca, ru
+PL = {}
+for t in (AWAY, HOME):
+    o = att[att.posteam == t]; tcr = o.complete_pass.mean(); typ = o[o.complete_pass == 1].yards_gained.mean(); trr = R[R.posteam == t].yards_gained.mean()
+    names_t = list(ROLES[t]['tgt']); w_t = np.array([ROLES[t]['tgt'][n] for n in names_t]); cr, yr = [], []
+    for n in names_t:
+        tg, rc, ry, _, _ = pstats(n, t)
+        cr.append(shrink(rc / tg if tg else tcr, tg, tcr, 30) / tcr); yr.append(shrink(ry / rc if rc else typ, rc, typ, 25) / typ)
+    names_c = list(ROLES[t]['car']); w_c = np.array([ROLES[t]['car'][n] for n in names_c]); yc = []
+    for n in names_c:
+        _, _, _, ca, ru = pstats(n, t); yc.append(shrink(ru / ca if ca else trr, ca, trr, 60) / trr)
+    PL[t] = dict(tn=names_t, tcum=np.cumsum(w_t / w_t.sum()), cr=np.array(cr), yr=np.array(yr), cn=names_c, ccum=np.cumsum(w_c / w_c.sum()), yc=np.array(yc))
+# ---------- simulation state
+T2I = {AWAY: 0, HOME: 1}; OFF = np.zeros(N, int)  # 0 = PIT has the ball
+recv_first = rng.random(N) < 0.5  # who receives the opening kickoff
+OFF[:] = np.where(recv_first, 0, 1)
+yl = rng.choice(KO, N).astype(float); down = np.ones(N, int); togo = np.full(N, 10.0)
+clock = np.full(N, 3600.0); score = np.zeros((N, 2)); done = np.zeros(N, bool); half2 = np.zeros(N, bool)
+nP = {t: len(PL[t]['tn']) for t in (AWAY, HOME)}; nC = {t: len(PL[t]['cn']) for t in (AWAY, HOME)}
+S = {t: {k: np.zeros((N, nP[t])) for k in ('tgt', 'rec', 'ryd', 'rtd')} for t in (AWAY, HOME)}
+for t in (AWAY, HOME): S[t].update({k: np.zeros((N, nC[t])) for k in ('car', 'uyd', 'utd')})
+TS = {k: np.zeros((N, 2)) for k in ('att', 'cmp', 'pyd', 'ptd', 'int', 'sack', 'sacky', 'scr', 'scry', 'rushyd', 'plays', 'fum', 'fg', 'fga', 'punt', 'td', 'top', 'first')}
+def kick_to(i_mask, receiving):  # kickoff: receiving side gets ball
+    n = i_mask.sum(); OFF[i_mask] = receiving[i_mask]; yl[i_mask] = rng.choice(KO, n); down[i_mask] = 1; togo[i_mask] = 10
+def change(i_mask, newyl):
+    OFF[i_mask] = 1 - OFF[i_mask]; yl[i_mask] = np.clip(newyl[i_mask], 1, 99); down[i_mask] = 1; togo[i_mask] = np.minimum(10, yl[i_mask])
+fgp = lambda d: 1 / (1 + np.exp(-(6.5 + RAIN['fg'] - 0.11 * d)))
+for it in range(400):
+    act = ~done
+    if not act.any(): break
+    # halftime
+    ht = act & ~half2 & (clock <= 1800)
+    if ht.any():
+        half2[ht] = True; clock[ht] = 1800; kick_to(ht, np.where(recv_first, 1, 0))
+    # end of regulation
+    end = act & (clock <= 0)
+    if end.any():
+        done[end] = True; continue_mask = None
+    act = ~done
+    if not act.any(): break
+    idx = np.where(act)[0]; o = OFF[idx]; diff = score[idx, o] - score[idx, 1 - o]
+    q4 = clock[idx] <= 900; late = clock[idx] <= 300; h2min = (~half2[idx] & (clock[idx] - 1800 <= 120)) | (clock[idx] <= 120)
+    # ---- 4th down decisions
+    fourth = down[idx] == 4
+    fg_range = yl[idx] <= 37
+    go = fourth & (((togo[idx] <= 1) & (yl[idx] <= 60) & (rng.random(len(idx)) < 0.55)) | ((togo[idx] <= 3) & (yl[idx] <= 40) & (yl[idx] > 33)) |
+                   (q4 & (diff < 0) & (late | (diff < -8))))
+    kick_fg = fourth & ~go & fg_range
+    punt = fourth & ~go & ~fg_range
+    # end-of-half FG attempt
+    kick_fg |= (h2min & (clock[idx] % 1800 <= 20) & fg_range & ~fourth & (diff >= -3))
+    punt &= ~kick_fg
+    # FG
+    if kick_fg.any():
+        j = idx[kick_fg]; d = yl[j] + 17; made = rng.random(len(j)) < fgp(d)
+        TS['fga'][j, OFF[j]] += 1; TS['fg'][j[made], OFF[j[made]]] += 1; score[j[made], OFF[j[made]]] += 3; clock[j] -= 5
+        jm = j[made]; kick_to(np.isin(np.arange(N), jm), 1 - OFF)
+        jx = j[~made]; mm = np.zeros(N, bool); mm[jx] = True; change(mm, 100 - (yl + 7))
+    if punt.any():
+        j = idx[punt]; k = rng.integers(0, len(PNET), len(j)); net = PNET[k] * (1 + 0.01 * (yl[j] - PFROM[k]) / 10)
+        new = yl[j] - net; tb = new <= 0; new = np.where(tb, 80, 100 - new); TS['punt'][j, OFF[j]] += 1; clock[j] -= 6
+        mm = np.zeros(N, bool); mm[j] = True; tmp = yl.copy(); tmp[j] = new; change(mm, tmp)
+    run_play = ~(kick_fg | punt)
+    j = idx[run_play]
+    if len(j) == 0: continue
+    o = OFF[j]; d2 = score[j, o] - score[j, 1 - o]; q4j = clock[j] <= 900; latej = clock[j] <= 300; h2 = (~half2[j] & (clock[j] - 1800 <= 120)) | (clock[j] <= 120)
+    base = np.where(o == 0, M[AWAY]['prate'], M[HOME]['prate'])
+    adj = np.where((down[j] == 3) & (togo[j] >= 5), 0.85 - base, 0) + np.where((down[j] >= 3) & (togo[j] <= 2), -0.15, 0) + np.where((down[j] == 2) & (togo[j] >= 8), 0.08, 0) \
+        + np.where(down[j] == 1, -0.04, 0) + np.where(half2[j] & (d2 <= -9), 0.15, 0) + np.where(half2[j] & (d2 >= 9), -0.15, 0) \
+        + np.where(latej & (d2 < 0), 0.25, 0) + np.where(latej & (d2 > 0), -0.3, 0) + np.where(h2 & (d2 <= 3), 0.2, 0)
+    ispass = rng.random(len(j)) < np.clip(base + adj, 0.15, 0.95)
+    gain = np.zeros(len(j)); stop = np.zeros(len(j), bool); tov = np.zeros(len(j), bool); tsec = np.full(len(j), 36.0)
+    for side, t in ((0, AWAY), (1, HOME)):
+        m = M[t]; mine = (o == side)
+        # ---------------- pass plays
+        pp = np.where(ispass & mine)[0]
+        if len(pp):
+            u = rng.random(len(pp)); sack = u < m['sack']; scr = (~sack) & (u < m['sack'] + m['scr']); thr = ~(sack | scr)
+            g = np.zeros(len(pp))
+            g[sack] = rng.choice(SACKY, sack.sum()); g[scr] = rng.choice(SCRY, scr.sum()) * m['yr']
+            TS['sack'][j[pp[sack]], side] += 1; TS['sacky'][j[pp[sack]], side] += g[sack]; TS['scr'][j[pp[scr]], side] += 1; TS['scry'][j[pp[scr]], side] += g[scr]
+            ti = np.where(thr)[0]
+            if len(ti):
+                r = np.searchsorted(PL[t]['tcum'], rng.random(len(ti))); r = np.minimum(r, nP[t] - 1)
+                intc = rng.random(len(ti)) < m['intr']
+                cpr = np.clip(m['comp'] / (1 - m['intr']) * PL[t]['cr'][r], 0.05, 0.95)
+                comp = (~intc) & (rng.random(len(ti)) < cpr)
+                yds = rng.choice(TM[t]['compY'], len(ti)) * m['yc'] * PL[t]['yr'][r]
+                rows = j[pp[ti]]
+                np.add.at(S[t]['tgt'], (rows, r), 1); TS['att'][rows, side] += 1
+                g[ti] = np.where(comp, yds, 0); TS['int'][rows[intc], side] += 1; TS['cmp'][rows[comp], side] += 1
+                fl = comp & (rng.random(len(ti)) < m['fumc']); TS['fum'][rows[fl], side] += 1
+                tov[pp[ti]] = intc | fl; stop[pp[ti]] = ~comp
+                tsec[pp[ti]] = np.where(comp, 34, 6)
+                PL[t].setdefault('_last', None)
+                # receiving stats are added after TD/yard clipping below via stash
+                PL[t]['_rows'], PL[t]['_r'], PL[t]['_comp'], PL[t]['_pos'] = rows, r, comp, pp[ti]
+            else:
+                PL[t]['_rows'] = np.array([], int); PL[t]['_r'] = np.array([], int); PL[t]['_comp'] = np.array([], bool); PL[t]['_pos'] = np.array([], int)
+            gain[pp] = g; tsec[pp[sack]] = 32; tsec[pp[scr]] = 30
+        else:
+            PL[t]['_rows'] = np.array([], int); PL[t]['_r'] = np.array([], int); PL[t]['_comp'] = np.array([], bool); PL[t]['_pos'] = np.array([], int)
+        # ---------------- run plays
+        rp = np.where(~ispass & mine)[0]
+        if len(rp):
+            r = np.minimum(np.searchsorted(PL[t]['ccum'], rng.random(len(rp))), nC[t] - 1)
+            g = rng.choice(TM[t]['rushY'], len(rp)) * m['yr'] * PL[t]['yc'][r]
+            fl = rng.random(len(rp)) < m['fum']; TS['fum'][j[rp][fl], side] += 1; tov[rp] = fl; gain[rp] = g; tsec[rp] = 38
+            PL[t]['_rrows'], PL[t]['_rr'], PL[t]['_rpos'] = j[rp], r, rp
+        else:
+            PL[t]['_rrows'] = np.array([], int); PL[t]['_rr'] = np.array([], int); PL[t]['_rpos'] = np.array([], int)
+    gain = np.round(gain)
+    td = (gain >= yl[j]) & ~tov; gain = np.where(td, yl[j], gain); gain = np.maximum(gain, -(99 - yl[j]))  # no safeties beyond own goal
+    safety = (yl[j] - gain >= 100) & ~tov
+    # stash player stats with clipped gains
+    for side, t in ((0, AWAY), (1, HOME)):
+        rows, r, comp, pos = PL[t]['_rows'], PL[t]['_r'], PL[t]['_comp'], PL[t]['_pos']
+        if len(rows):
+            np.add.at(S[t]['rec'], (rows[comp], r[comp]), 1); np.add.at(S[t]['ryd'], (rows[comp], r[comp]), gain[pos][comp])
+            tdc = comp & td[pos]; np.add.at(S[t]['rtd'], (rows[tdc], r[tdc]), 1)
+            TS['pyd'][rows[comp], side] += gain[pos][comp]; TS['ptd'][rows[tdc], side] += 1
+        rows, r, pos = PL[t]['_rrows'], PL[t]['_rr'], PL[t]['_rpos']
+        if len(rows):
+            np.add.at(S[t]['car'], (rows, r), 1); np.add.at(S[t]['uyd'], (rows, r), gain[pos]); np.add.at(S[t]['utd'], (rows[td[pos]], r[td[pos]]), 1)
+            TS['rushyd'][rows, side] += gain[pos]
+    # scramble TDs credited to QB rushing; scramble/sack yardage already in team stats (scramble yards -> rushing)
+    scr_rows = None
+    TS['plays'][j, o] += 1
+    # hurry-up / clock management
+    tsec = np.where(h2 | (latej & (d2 < 0)), np.minimum(tsec, 16), tsec); tsec = np.where(latej & (d2 > 0) & ~stop, 42, tsec)
+    clock[j] -= tsec + rng.normal(0, 3, len(j)); TS['top'][j, o] += tsec
+    # outcomes
+    newyl = yl[j] - gain
+    first = (gain >= togo[j]) & ~td & ~tov
+    TS['first'][j[first], o[first]] += 1
+    # touchdowns
+    if td.any():
+        jt = j[td]; ot = OFF[jt]; xp = rng.random(len(jt)) < 0.945
+        score[jt, ot] += 6 + xp; TS['td'][jt, ot] += 1
+        mm = np.zeros(N, bool); mm[jt] = True; kick_to(mm, 1 - OFF)
+    if safety.any():
+        js = j[safety]; score[js, 1 - OFF[js]] += 2; mm = np.zeros(N, bool); mm[js] = True; OFF[js] = 1 - OFF[js]; yl[js] = 60; down[js] = 1; togo[js] = 10
+    # turnovers
+    if tov.any():
+        jv = j[tov]; TS['fum'][jv, OFF[jv]] += 0  # counted via int/fumble masks
+        mm = np.zeros(N, bool); mm[jv] = True; tmp = yl.copy(); tmp[jv] = 100 - (yl[jv] - gain[tov]) + rng.integers(-8, 12, len(jv)) * 0; change(mm, tmp)
+    rest = ~(td | safety | tov); jr = j[rest]
+    yl[jr] = newyl[rest]
+    f = first[rest]; down[jr[f]] = 1; togo[jr[f]] = np.minimum(10, yl[jr[f]])
+    nf = ~f; down[jr[nf]] += 1; togo[jr[nf]] = togo[jr[nf]] - gain[rest][nf]
+    # turnover on downs
+    tod = (down > 4) & ~done
+    if tod.any(): change(tod, 100 - yl)
+# overtime: tied games
+tie = score[:, 0] == score[:, 1]
+pj = 0.57  # home side wins OT slightly more often (stronger offence at home)
+w = np.where(rng.random(N) < pj, 1, 0); pts = np.where(rng.random(N) < 0.62, 3, 6)
+score[tie, w[tie]] += pts[tie]
+np.savez_compressed(f'/home/claude/proj/gamesims_1220/{AWAY}@{HOME}.npz', score=score, **{f'TS_{k}': v for k, v in TS.items()})
+print('iterations', it, 'unfinished', (~done).sum(), 'ties', tie.sum())
