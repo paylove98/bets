@@ -93,7 +93,7 @@ def main():
 
     def add(r, mk, th, pm, lst):
         logrows.append(dict(sport='nfl', game_date=a.date, game=r.game, tip=str(r.time), player=r['name'], team=r.team, market=mk, threshold=int(th),
-                            model_p=float(pm), price_to_beat=market.price_to_beat(pm, A, B, W), list=lst, model_version='nfl-v7'))
+                            model_p=float(pm), price_to_beat=market.price_to_beat(pm, A, B, W), list=lst, model_version='nfl-v7.2'))
     for gm, g in R.groupby('game', sort=False):
         g = g[~g.ques]; callers = set(g.sort_values('mu_rec', ascending=False).head(2).key)
         likely_td = g.sort_values('p_td', ascending=False).head(1)
@@ -125,7 +125,7 @@ def main():
                 imp = market.implied(od); bp = float(market.blend(pm, imp, A, B, W)); stake, ev = staking.kelly_stake(bp, od)
                 logrows.append(dict(sport='nfl', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=m, threshold=th, model_p=float(pm),
                                     price=od, price_time=a.price_time or created, implied=imp, market_p=float(market.market_prob(imp, A, B)), blend_p=bp,
-                                    edge=ev, stake=stake, list='ladder', model_version='nfl-v7'))
+                                    edge=ev, stake=stake, list='ladder', model_version='nfl-v7.2'))
     L0 = predlog.read()
     drop = (L0.sport == 'nfl') & (L0.game_date == a.date) & (L0.result == 'pending') & (L0.list != 'ladder')
     if drop.any(): L0[~drop].to_csv(predlog.PRED_LOG, index=False)

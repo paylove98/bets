@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "lineups": "data/lineups/2026-12-23_nba.json",
+ "spreads": "{\"DET\":2.5,\"ATL\":-2.5,\"CHA\":3.5,\"ORL\":-3.5,\"CLE\":-7.5,\"WSH\":7.5,\"POR\":10,\"BOS\":-10,\"CHI\":8.5,\"MIA\":-8.5,\"SA\":-11.5,\"BKN\":11.5,\"UTAH\":7,\"NY\":-7,\"HOU\":-5.5,\"PHI\":5.5,\"OKC\":1,\"NO\":-1,\"MIN\":-10,\"MIL\":10,\"TOR\":7,\"MEM\":-7,\"IND\":3,\"PHX\":-3,\"DEN\":4,\"LAL\":-4,\"DAL\":-7.5,\"SAC\":7.5,\"GS\":-4.5,\"LAC\":4.5}",
+ "prices": [
+  "data/prices/2026-12-23_nba_b365_open_DET-ATL.txt"
+ ],
+ "price_time": "2026-12-23T20:54:40Z",
+ "no_fetch": true,
+ "started": ""
+}

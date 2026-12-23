@@ -22,15 +22,49 @@ calibration), not hit rate. No money until the blended model beats bet365 on 500
 Steps: grade yesterday -> weekly blend refit -> project every player (20,000 sims) -> log priced rungs
 and the tracked lists -> scoreboard -> bets only if money is allowed.
 
+## Closing price, news and the weekly report
+    python scripts/capture_close.py --sport nba --date YYYY-MM-DD --prices data/prices/..._close_....txt
+    python scripts/rerun_on_news.py --date YYYY-MM-DD --new data/lineups/YYYY-MM-DD_nba_HHMM.json
+    python scripts/weekly_report.py --date YYYY-MM-DD      # writes docs/reports/YYYY-MM-DD.md
+- **Closing-line value:** bet365 is captured twice, at the morning run and about 30 minutes before the start.
+  CLV = opening decimal price / closing decimal price - 1. Positive CLV on the would-be bets shows an edge
+  in weeks, long before 500 graded props do.
+- **Every rung is priced:** every line on a captured bet365 ladder is logged (list `ladder`), not just the
+  picks, so the market comparison and the blend refit use everything.
+- **News re-run:** compares a fresh lineup file with the one used, prints who changed, re-runs the day with
+  the saved settings and shows which tracked picks changed.
+
+## What the model does (after the Dec 23 additions)
+1. **Minutes and role first.** NBA minutes are their own model (recent minutes, injured teammates' minutes
+   redistributed, blowout cut). NFL targets and carries are their own share model. Questionable players run
+   as scenarios: NBA probable 85%, questionable or game-time decision 50%, doubtful 15% (8 scenarios);
+   NFL questionable 50% (6 scenarios). Teammates' minutes or shares change in each scenario.
+2. **Whole-game simulation.** NBA: one shared pace factor per game and one scoring factor per team, so
+   teammates' and opponents' lines move together. NFL: one shared game script per simulated game (the
+   trailing team throws more, the leading team runs more) on top of the play-by-play game simulator.
+3. **Correction layer** (`propmodel/correction.py`). Learns repeated misses by stat, probability level,
+   minutes and position from graded outcomes. Kept only because it improved games it was not trained on
+   (trained on 2025-26, tested on 2026-27; see docs/BACKTEST.md).
+4. **Blend with bet365**, refit weekly once 100+ graded priced props exist.
+
+## Betting rules
+- Bet only at a 5%+ edge; quarter Kelly, capped at 2% of bankroll per game: props in the same game move
+  together, so they share one cap. At most 5% of bankroll at risk per day (`staking.allocate`).
+- **Market selection:** results are tracked by prop type and price band (favourite, +100 to +300,
+  +301 to +900, +901 or longer). A band whose blend still loses to bet365 after 150 graded props is stopped
+  (stake 0) until it recovers (`scoreboard.by_band`).
+- No money at all until the blend beats bet365 on 500 graded priced props.
+
 ## How the pieces fit
 | File | What it does |
 |---|---|
 | `propmodel/nba_model.py` | minutes x per-minute rates x opponent, pace, usage, rest, blowout; NB simulation |
 | `propmodel/nfl_model.py`, `nfl_gamesim.py` | NFL volume/share model; play-by-play game simulator |
 | `propmodel/market.py` | odds math, bet365 market baseline, blend, price to beat, blend refit |
-| `propmodel/staking.py` | 5% edge threshold, quarter Kelly capped at 2% of bankroll, money gate |
+| `propmodel/staking.py` | 5% edge threshold, quarter Kelly, 2% per-game and 5% daily caps, money gate |
+| `propmodel/correction.py` | correction layer for repeated misses |
 | `propmodel/predlog.py` | prediction log and automatic grading |
-| `propmodel/scoreboard.py` | model vs bet365 vs blend on graded, priced props |
+| `propmodel/scoreboard.py` | model vs bet365 vs blend; by prop type and price band; stopped bands; CLV |
 | `propmodel/backtest.py`, `scripts/backtest_nba.py` | walk-forward backtest, feature on/off tests, player-history benchmark |
 
 ## Price snapshots
@@ -40,4 +74,4 @@ NFL: RC receptions, RY receiving yards, RU rushing yards, TD anytime TD).
 
 ## Limits (from the build prompt)
 500 graded priced props before money · 60+ night backtest · bet only at 5%+ edge · quarter Kelly,
-2% cap · no parlays unless every leg qualifies alone · ask before changing staking or adding a sport.
+2% cap per game · 5% per day · no parlays unless every leg qualifies alone · ask before changing staking or adding a sport.

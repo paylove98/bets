@@ -91,7 +91,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True); ap.add_argument('--lineups', required=True); ap.add_argument('--spreads', default='{}')
     ap.add_argument('--prices', nargs='+'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
+    ap.add_argument('--started', default='', help='games already under way, e.g. "DET @ ATL,CHA @ ORL": their logged predictions are left alone')
     a = ap.parse_args()
+    (DATA / 'picks').mkdir(parents=True, exist_ok=True)   # saved so a news re-run can repeat this run with new lineups
+    json.dump({k: v for k, v in vars(a).items()}, open(DATA / 'picks' / f'{a.date}_nba_runargs.json', 'w'), indent=1)
     paths = data.nba_paths() if a.no_fetch else data.fetch_nba()
     b, t = M.load(paths['box'], paths['team'])
     n = predlog.grade(nba_box=pd.read_csv(paths['box'], low_memory=False)); print('graded', n)
@@ -120,7 +123,7 @@ def main():
             if ('nba', p.market, scoreboard._band(p.price)) in stopped: stake = 0.0
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=p.market, threshold=p.threshold,
                              model_p=mp, price=p.price, price_time=a.price_time or created, implied=imp, market_p=float(market.market_prob(imp, A, B)),
-                             blend_p=bp, edge=ev, stake=stake, list='ladder', model_version='nba-v6'))
+                             blend_p=bp, edge=ev, stake=stake, list='ladder', model_version='nba-v7'))
     # 2) tracked lists: best plus-money-zone prop per game + most likely double-double per game (price to beat)
     for gi, gg in R.groupby('gi'):
         gg = gg[(gg['min'] >= 22) & (~gg.ques)]; cands = []
@@ -139,14 +142,17 @@ def main():
         if ok:
             gap, r, s, th, pm = max(ok, key=lambda c: c[4])
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=s, threshold=th, model_p=pm,
-                             price_to_beat=market.price_to_beat(pm, A, B, W), list='one_per_game', model_version='nba-v6'))
+                             price_to_beat=market.price_to_beat(pm, A, B, W), list='one_per_game', model_version='nba-v7'))
         d = gg.sort_values('dd', ascending=False).head(1)
         for _, r in d.iterrows():
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market='dd', threshold=1, model_p=r.dd,
-                             price_to_beat=market.price_to_beat(r.dd, A, B, W), list='dd_per_game', model_version='nba-v6'))
+                             price_to_beat=market.price_to_beat(r.dd, A, B, W), list='dd_per_game', model_version='nba-v7'))
+    started = [g.strip() for g in a.started.split(',') if g.strip()]
+    rows = [r for r in rows if r['game'] not in started]   # never add or change a prediction once a game has started
     L0 = predlog.read()
-    drop = (L0.sport == 'nba') & (L0.game_date == a.date) & (L0.result == 'pending') & L0.list.isin(['one_per_game', 'dd_per_game'])
-    if drop.any():   # re-running before tip-off replaces today's tracked lists (never graded rows)
+    drop = ((L0.sport == 'nba') & (L0.game_date == a.date) & (L0.result == 'pending') & ~L0.game.isin(started)
+            & L0.list.isin(['one_per_game', 'dd_per_game', 'ladder']))
+    if drop.any():   # a re-run before tip-off replaces that game's pending predictions with the newer ones
         L0[~drop].to_csv(predlog.PRED_LOG, index=False)
     added = predlog.append(rows, created_at=created); print('logged', added, 'predictions at', created)
     sb = scoreboard.scoreboard(sport='nba')

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One command rebuilds everything from scratch: download real data, re-grade the log,
-# rerun the walk-forward backtest, and print the scoreboard against bet365.
+# rerun the walk-forward backtest, refit the correction layer, print the scoreboard against bet365
+# and write this week's report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pip install -q pandas numpy scipy pyarrow 2>/dev/null || pip install -q --break-system-packages pandas numpy scipy pyarrow
@@ -18,3 +19,5 @@ for sp in ('nba', 'nfl'):
 PY
 curl -s -f -L -o data/raw/nba/team_box_2026.csv https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_team_boxscores/team_box_2026.csv
 python3 scripts/backtest_nba.py full
+python3 scripts/fit_correction.py nba_full_predictions.csv.gz
+python3 scripts/weekly_report.py

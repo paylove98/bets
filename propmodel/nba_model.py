@@ -5,10 +5,10 @@ and negative-binomial counts. Real box scores only."""
 import numpy as np, pandas as pd, re
 
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
-P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.6, cap=40.0, usage=0.5,
+P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.8, cap=40.0, usage=0.5,
          r_pts=14.0, r_reb=9.0, r_ast=7.0, min_sd=0.13, b2b=0.97, recent_games=3,
          use_opp=True, use_pace=True, use_usage=True, use_blowout=True, blowout_k=0.008,
-         game_sd=0.0, team_sd=0.0)
+         game_sd=0.10, team_sd=0.10)   # Dec 23 backtest: shared game factors 0.10 and absorb 0.8 beat the old model in both seasons
 
 def load(box_path, team_path):
     b = pd.read_csv(box_path, low_memory=False)
