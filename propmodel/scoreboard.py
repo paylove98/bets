@@ -73,3 +73,15 @@ def clv_summary(log=None, sport=None):
     return dict(priced_with_close=int(len(g)), mean_clv_all=float(g.clv.mean()) if len(g) else None,
                 would_be_bets=int(len(bets)), mean_clv_bets=float(bets.clv.mean()) if len(bets) else None,
                 share_bets_beating_close=float((bets.clv > 0).mean()) if len(bets) else None)
+
+
+def gap_audit(sport, game_date, min_gap=0.20):
+    """Priced rungs where the model and bet365's implied chance differ by more than min_gap. Big gaps have
+    mostly been model errors (a missing player, a role change, a stale minutes or share estimate), so
+    they are listed to be checked before anyone trusts them, never treated as bets on their own."""
+    L = predlog.read()
+    t = L[(L.sport == sport) & (L.game_date == game_date) & (L.list == 'ladder')].copy()
+    if t.empty: return t
+    for c in ('model_p', 'implied'): t[c] = pd.to_numeric(t[c], errors='coerce')
+    t['gap'] = t.model_p - t.implied
+    return t[t.gap.abs() >= min_gap].sort_values('gap', key=abs, ascending=False)[['game', 'player', 'team', 'market', 'threshold', 'price', 'model_p', 'implied', 'gap']]

@@ -2,13 +2,13 @@
  {
   "game": "HOU @ PHI",
   "time": "20:15",
-  "away": 21.8969,
-  "home": 15.9322,
-  "home_win": 0.3058,
-  "total": 37.8291,
+  "away": 21.4662,
+  "home": 16.3052,
+  "home_win": 0.329,
+  "total": 37.7714,
   "home_margin_line": -7.0,
   "line_total": 35.5,
-  "p_over": 0.5778,
+  "p_over": 0.5771,
   "qbs": {
    "HOU": "C.J. Stroud",
    "PHI": "Tanner McKee"

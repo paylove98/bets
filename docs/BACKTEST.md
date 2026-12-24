@@ -69,6 +69,40 @@ The model beats each player's own history on every line. None of this says wheth
 needs bet365 prices captured before each game, which is what `data/predictions/predictions.csv` and
 `propmodel/scoreboard.py` track (target: 500 graded, priced props).
 
+## Dec 24: more tests on v7 (190 nights, Dec 23 added)
+
+| Version | Log loss | vs v7 | Keep? |
+|---|---|---|---|
+| **v7 (current)** | **0.247304** | | stays |
+| wider stat spreads (r 18/12/9) | 0.247313 | +0.000009 | tie: keep current |
+| narrower stat spreads (r 11/7/5.5) | 0.247720 | +0.000416 | worse |
+| more minutes uncertainty (0.16) | 0.247430 | +0.000126 | worse |
+| less minutes uncertainty (0.10) | 0.247430 | +0.000126 | worse |
+| minutes from last 5 games | 0.247409 | +0.000105 | worse |
+| minutes from last 2 games | 0.247666 | +0.000362 | worse |
+
+None of the six beat v7, so nothing changed. The correction layer was refit with Dec 23 included and still
+helps every stat on held-out nights (points .2751 -> .2704, rebounds .2214 -> .2163, assists .2309 -> .2258,
+double-doubles .1760 -> .1707).
+
+What Dec 23 showed: most big minutes misses were in-game injuries or blowouts (White (CHA) 13 min,
+Garland (LAC) 8 min), which no pre-game model can see; 9 projected players sat (late scratches).
+
+## Dec 24: NFL
+
+| Version | Log loss (weeks 9-15) | Keep? |
+|---|---|---|
+| v7.1 shares (current) | 0.2746 | stays |
+| a missing back's carries go only to the other backs | 0.2747 | no (rushing lines got worse) |
+
+Data fix (not a model setting, so no backtest): practice-squad players elevated for one of the team's last
+two games are now eligible. Jawhar Jordan (HOU) had been left out, which had pushed all of Houston's carries
+onto Woody Marks (HOU) and produced a fake 15-18% "edge" on his rushing yards against bet365.
+
+New safeguard: both daily runs now list every priced rung where the model and bet365 differ by 20+ points
+(`scoreboard.gap_audit`). Those gaps have mostly been data errors (a missing player, a role change), so they
+are checked before anyone trusts them.
+
 # NFL backtest (weeks 9-15, 2026)
 
 | Version | Log loss | Receptions bias |

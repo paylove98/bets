@@ -46,6 +46,12 @@ and the tracked lists -> scoreboard -> bets only if money is allowed.
    minutes and position from graded outcomes. Kept only because it improved games it was not trained on
    (trained on 2025-26, tested on 2026-27; see docs/BACKTEST.md).
 4. **Blend with bet365**, refit weekly once 100+ graded priced props exist.
+5. **Gap audit.** Every priced rung where the model and bet365 differ by 20+ points is listed in
+   `data/picks/<date>_<sport>_gap_audit.csv` to be checked for a data error before it is trusted.
+
+## Tracked NBA lists (no money until the scoreboard allows it)
+One pick per game (30-62%), a sleeper (25-42%), a long shot (10-22%) and the most likely double-double,
+all where the model and the player's own history agree within 10 points.
 
 ## Betting rules
 - Bet only at a 5%+ edge; quarter Kelly, capped at 2% of bankroll per game: props in the same game move

@@ -143,6 +143,24 @@ def main():
             gap, r, s, th, pm = max(ok, key=lambda c: c[4])
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=s, threshold=th, model_p=pm,
                              price_to_beat=market.price_to_beat(pm, A, B, W), list='one_per_game', model_version='nba-v7'))
+        # sleeper (25-42%) and long shot (10-22%): plus-money props where the model and the player's history
+        # agree; one each per game, never the same player as the main pick
+        used = {rows[-1]['player']} if ok else set()
+        wide = []
+        for _, r in gg.iterrows():
+            hist = h[h.key == r.key]
+            if hist.empty: continue
+            for s, col, ths in [('pts', 'points', [20, 25, 30, 35]), ('reb', 'rebounds', [8, 10, 12, 13, 15]), ('ast', 'assists', [5, 7, 9, 10, 12])]:
+                for th in ths:
+                    pm = r.get(f'{s}{th}', np.nan)
+                    if np.isnan(pm): continue
+                    wide.append((pm - (hist[col] >= th).mean(), r, s, th, pm))
+        for lst, lo, hi in [('sleeper', 0.25, 0.42), ('long_shot', 0.10, 0.22)]:
+            c = [x for x in wide if lo <= x[4] <= hi and abs(x[0]) <= 0.10 and x[1]['name'] not in used]
+            if c:
+                gap, r, s, th, pm = max(c, key=lambda x: x[4]); used.add(r['name'])
+                rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market=s, threshold=th, model_p=pm,
+                                 price_to_beat=market.price_to_beat(pm, A, B, W), list=lst, model_version='nba-v7'))
         d = gg.sort_values('dd', ascending=False).head(1)
         for _, r in d.iterrows():
             rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market='dd', threshold=1, model_p=r.dd,
@@ -151,16 +169,21 @@ def main():
     rows = [r for r in rows if r['game'] not in started]   # never add or change a prediction once a game has started
     L0 = predlog.read()
     drop = ((L0.sport == 'nba') & (L0.game_date == a.date) & (L0.result == 'pending') & ~L0.game.isin(started)
-            & L0.list.isin(['one_per_game', 'dd_per_game', 'ladder']))
+            & L0.list.isin(['one_per_game', 'dd_per_game', 'sleeper', 'long_shot', 'ladder']))
     if drop.any():   # a re-run before tip-off replaces that game's pending predictions with the newer ones
         L0[~drop].to_csv(predlog.PRED_LOG, index=False)
     added = predlog.append(rows, created_at=created); print('logged', added, 'predictions at', created)
     sb = scoreboard.scoreboard(sport='nba')
     print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})
     money = staking.money_allowed(sb); print('money allowed:', money)
+    ga = scoreboard.gap_audit('nba', a.date)
+    if len(ga):
+        ga.to_csv(DATA / 'picks' / f'{a.date}_nba_gap_audit.csv', index=False)
+        print(f'gap audit: {len(ga)} priced rungs where my model and bet365 differ by 20+ points (check for a data error before trusting):')
+        print(ga.head(10).round(2).to_string(index=False))
     L = predlog.read(); today = L[(L.game_date == a.date) & (L.sport == 'nba')]
     bets = staking.allocate(today[(today.stake > 0)]) if money else today.iloc[0:0]
-    picks = today[today.list.isin(['one_per_game', 'dd_per_game'])]
+    picks = today[today.list.isin(['one_per_game', 'dd_per_game', 'sleeper', 'long_shot'])]
     outdir = DATA / 'picks'; outdir.mkdir(exist_ok=True)
     picks.to_csv(outdir / f'{a.date}_nba_tracked.csv', index=False); bets.to_csv(outdir / f'{a.date}_nba_bets.csv', index=False)
     print(f'{len(picks)} tracked picks, {len(bets)} bets')

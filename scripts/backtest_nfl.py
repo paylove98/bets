@@ -7,7 +7,7 @@ from propmodel import nfl_model as M, data
 from propmodel.market import log_loss
 from propmodel.config import BACKTESTS
 if len(sys.argv) > 1: M.P['share_total'] = float(sys.argv[1])
-if len(sys.argv) > 2: M.P['renorm'] = sys.argv[2] != 'old'
+if len(sys.argv) > 2: M.P['renorm'] = sys.argv[2] != 'old'; M.P['rb_carries'] = sys.argv[2] == 'rbcar'
 paths = data.nfl_paths(); f, pbp = M.load(paths); tw = M.team_week(f)
 g = pd.read_csv(paths['games']); last = int(f.week.max()); g = g[(g.season == 2026) & g.week.between(9, last)]
 rows = []
@@ -35,6 +35,6 @@ for c, y in [('rec3', R.y_rec >= 3), ('rec4', R.y_rec >= 4), ('rec5', R.y_rec >=
              ('ryd80', R.y_ryd >= 80), ('ru50', R.y_rush >= 50), ('ru70', R.y_rush >= 70), ('p_td', R.y_td == 1)]:
     y = y.astype(int); res[c] = dict(logloss=log_loss(R[c], y), flat=log_loss(np.full(len(y), y.mean()), y), pred=float(R[c].mean()), actual=float(y.mean()))
 res['avg_logloss'] = float(np.mean([v['logloss'] for k, v in res.items() if isinstance(v, dict)]))
-BACKTESTS.mkdir(parents=True, exist_ok=True); json.dump(res, open(BACKTESTS / f"nfl_share{M.P['share_total']}_{'renorm' if M.P['renorm'] else 'old'}.json", 'w'), indent=1)
+BACKTESTS.mkdir(parents=True, exist_ok=True); json.dump(res, open(BACKTESTS / f"nfl_share{M.P['share_total']}_{'rbcar' if M.P['rb_carries'] else 'renorm' if M.P['renorm'] else 'old'}.json", 'w'), indent=1)
 print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items() if not isinstance(v, dict)}))
 print({k: (round(v['logloss'], 4), round(v['pred'], 3), round(v['actual'], 3)) for k, v in res.items() if isinstance(v, dict)})

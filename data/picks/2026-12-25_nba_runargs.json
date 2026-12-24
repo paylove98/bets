@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-25",
+ "lineups": "data/lineups/2026-12-25_nba.json",
+ "spreads": "{\"SA\":-1.5,\"NY\":1.5,\"MIA\":6.5,\"BOS\":-6.5,\"PHI\":7.5,\"LAL\":-7.5,\"OKC\":4.5,\"MIN\":-4.5,\"DEN\":1,\"GS\":-1}",
+ "prices": null,
+ "price_time": null,
+ "no_fetch": true,
+ "started": ""
+}

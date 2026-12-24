@@ -34,6 +34,7 @@ def main():
     qk = set(inj[inj.report_status == 'Questionable'].full_name.map(M.norm)) | {M.norm(x) for x in a.ques.split(',') if x.strip()}
     ros = pd.read_csv(paths['roster'], low_memory=False); ros = ros[ros.week == ros[ros.week <= week].week.max()]
     actk = set(ros[ros.status == 'ACT'].full_name.map(M.norm))
+    devk = set(ros[ros.status == 'DEV'].full_name.map(M.norm))   # practice squad: eligible if elevated in one of the last 2 games
     qb_over = dict(x.split('=') for x in a.qb.split(',') if '=' in x)
     pbp_full = pd.read_parquet(paths['pbp'])
     rows, sims, gsum = [], {}, []
@@ -44,7 +45,8 @@ def main():
             sp = x.spread_line if home else -x.spread_line; imp = x.total_line / 2 + sp / 2
             ti = M.team_inputs(f, tw, team, opp, week); pl = M.player_table(f, pbp, team, week, outk)
             recent = sorted(f[(f.team == team) & (f.week < week)].week.unique(), reverse=True)[:6]
-            pl = pl[pl['last'].isin(recent) & pl.key.isin(actk) & ~pl.out & (pl.pos != 'QB')].reset_index(drop=True)
+            elig = pl.key.isin(actk) | (pl.key.isin(devk) & pl['last'].isin(recent[:2]))
+            pl = pl[pl['last'].isin(recent) & elig & ~pl.out & (pl.pos != 'QB')].reset_index(drop=True)
             top_qb = f[(f.team == team) & (f.week >= week - 3) & (f.attempts > 0)].groupby('player_display_name').attempts.sum().sort_values(ascending=False)
             qb_name = qb_over.get(team, top_qb.index[0] if len(top_qb) else '')
             qb_out = len(top_qb) > 0 and (M.norm(top_qb.index[0]) in outk or team in qb_over)
@@ -127,11 +129,16 @@ def main():
                                     price=od, price_time=a.price_time or created, implied=imp, market_p=float(market.market_prob(imp, A, B)), blend_p=bp,
                                     edge=ev, stake=stake, list='ladder', model_version='nfl-v7.2'))
     L0 = predlog.read()
-    drop = (L0.sport == 'nfl') & (L0.game_date == a.date) & (L0.result == 'pending') & (L0.list != 'ladder')
+    drop = (L0.sport == 'nfl') & (L0.game_date == a.date) & (L0.result == 'pending')   # a re-run before kickoff replaces that day's pending predictions
     if drop.any(): L0[~drop].to_csv(predlog.PRED_LOG, index=False)
     print('logged', predlog.append(logrows, created_at=created), 'at', created)
     sb = scoreboard.scoreboard(sport='nfl'); print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})
     print('money allowed:', staking.money_allowed(sb))
+    ga = scoreboard.gap_audit('nfl', a.date)
+    if len(ga):
+        ga.to_csv(DATA / 'picks' / f'{a.date}_nfl_gap_audit.csv', index=False)
+        print(f'gap audit: {len(ga)} priced rungs where my model and bet365 differ by 20+ points (check for a data error before trusting):')
+        print(ga.head(10).round(2).to_string(index=False))
     L = predlog.read(); today = L[(L.sport == 'nfl') & (L.game_date == a.date)]
     (DATA / 'picks').mkdir(exist_ok=True); today.to_csv(DATA / 'picks' / f'{a.date}_nfl.csv', index=False)
     for gsm in gsum: print('GAME', json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in gsm.items()}))

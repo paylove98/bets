@@ -5,7 +5,7 @@ TDs from implied team points split by red-zone shares. Real stats only (nflverse
 import numpy as np, pandas as pd, re
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 P = dict(dec=0.80, k_share=25.0, k_cr=30.0, k_ypr=25.0, k_ypc=60.0, k_opp=6.0, tgt_sd=6.5, car_sd=5.0,
-         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True,
+         conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True, rb_carries=False,
          script_t=3.0, script_c=2.5)
 CR0 = {'WR': .63, 'TE': .72, 'RB': .78, 'FB': .75, 'QB': .6}
 YPR0 = {'WR': 12.5, 'TE': 10.2, 'RB': 7.6, 'FB': 7.0, 'QB': 8.0}
@@ -84,7 +84,15 @@ def simulate(pl, ti, spread_for, implied_pts, n=20000, seed=11, qb_backup=False,
     # renormalise the active players' shares (an injured starter's share goes to the players who are left;
     # before Dec 23 2026 it went to an unallocated 'other' bucket, which made projections run low)
     if P['renorm']:
-        st = st / st.sum() * P['share_total']; sc = sc / sc.sum() * P['share_total']
+        st = st / st.sum() * P['share_total']
+        rb = pl.pos.isin(['RB', 'FB']).values if 'pos' in pl else np.zeros(len(pl), bool)
+        if P['rb_carries'] and rb.any():
+            # Dec 24: a missing back's carries go to the running backs who are left, not spread across
+            # receivers and tight ends in proportion to their occasional carries
+            keep = min(sc[~rb].sum(), 0.15); sc[~rb] = sc[~rb] * (keep / sc[~rb].sum() if sc[~rb].sum() > 0 else 0)
+            sc[rb] = (sc[rb] / sc[rb].sum() if sc[rb].sum() > 0 else np.full(rb.sum(), 1 / rb.sum())) * (P['share_total'] - keep)
+        else:
+            sc = sc / sc.sum() * P['share_total']
     else:   # pre-Dec 23 behaviour, kept for the backtest comparison
         st = st if st.sum() < 0.97 else st / st.sum() * 0.99; sc = sc if sc.sum() < 0.97 else sc / sc.sum() * 0.99
     # Dirichlet shares with an "other" bucket

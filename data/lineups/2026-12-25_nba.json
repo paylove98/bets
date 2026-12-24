@@ -1,0 +1,447 @@
+[
+ {
+  "teams": [
+   "SA",
+   "NY"
+  ],
+  "lists": [
+   [
+    [
+     "Dylan Harper",
+     "",
+     ""
+    ],
+    [
+     "Stephon Castle",
+     "",
+     ""
+    ],
+    [
+     "Devin Vassell",
+     "",
+     ""
+    ],
+    [
+     "Julian Champagnie",
+     "",
+     ""
+    ],
+    [
+     "Victor Wembanyama",
+     "",
+     ""
+    ],
+    [
+     "Maliq Brown",
+     "Ques",
+     ""
+    ],
+    [
+     "De'Aaron Fox",
+     "Out",
+     ""
+    ],
+    [
+     "Keldon Johnson",
+     "Out",
+     ""
+    ],
+    [
+     "Jayden Quaintance",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Jalen Brunson",
+     "",
+     ""
+    ],
+    [
+     "Mikal Bridges",
+     "",
+     ""
+    ],
+    [
+     "Josh Hart",
+     "",
+     ""
+    ],
+    [
+     "OG Anunoby",
+     "",
+     ""
+    ],
+    [
+     "Karl-Anthony Towns",
+     "",
+     ""
+    ],
+    [
+     "Miles McBride",
+     "Doubt",
+     ""
+    ],
+    [
+     "Jordan Clarkson",
+     "Doubt",
+     ""
+    ],
+    [
+     "Landry Shamet",
+     "Doubt",
+     ""
+    ],
+    [
+     "Mohamed Diawara",
+     "Doubt",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "MIA",
+   "BOS"
+  ],
+  "lists": [
+   [
+    [
+     "Davion Mitchell",
+     "",
+     ""
+    ],
+    [
+     "Pelle Larsson",
+     "",
+     ""
+    ],
+    [
+     "Klay Thompson",
+     "",
+     ""
+    ],
+    [
+     "Giannis Antetokounmpo",
+     "",
+     ""
+    ],
+    [
+     "Bam Adebayo",
+     "",
+     ""
+    ]
+   ],
+   [
+    [
+     "Derrick White",
+     "",
+     ""
+    ],
+    [
+     "Paul George",
+     "",
+     ""
+    ],
+    [
+     "Jordan Walsh",
+     "",
+     ""
+    ],
+    [
+     "Jayson Tatum",
+     "",
+     ""
+    ],
+    [
+     "Neemias Queta",
+     "",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "PHI",
+   "LAL"
+  ],
+  "lists": [
+   [
+    [
+     "Tyrese Maxey",
+     "",
+     ""
+    ],
+    [
+     "VJ Edgecombe",
+     "",
+     ""
+    ],
+    [
+     "Jaylen Brown",
+     "",
+     ""
+    ],
+    [
+     "Dean Wade",
+     "",
+     ""
+    ],
+    [
+     "Adem Bona",
+     "",
+     ""
+    ],
+    [
+     "LeBron James",
+     "Ques",
+     ""
+    ],
+    [
+     "Joel Embiid",
+     "Out",
+     ""
+    ],
+    [
+     "Ariel Hukporti",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Luka Doncic",
+     "",
+     ""
+    ],
+    [
+     "Austin Reaves",
+     "",
+     ""
+    ],
+    [
+     "Matisse Thybulle",
+     "",
+     ""
+    ],
+    [
+     "Jake LaRavia",
+     "",
+     ""
+    ],
+    [
+     "Walker Kessler",
+     "",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "OKC",
+   "MIN"
+  ],
+  "lists": [
+   [
+    [
+     "Shai Gilgeous-Alexander",
+     "",
+     ""
+    ],
+    [
+     "Jared McCain",
+     "",
+     ""
+    ],
+    [
+     "Bennett Stirtz",
+     "",
+     ""
+    ],
+    [
+     "Kenrich Williams",
+     "",
+     ""
+    ],
+    [
+     "Isaiah Hartenstein",
+     "",
+     ""
+    ],
+    [
+     "Alex Caruso",
+     "Ques",
+     ""
+    ],
+    [
+     "Jaylin Williams",
+     "Ques",
+     ""
+    ],
+    [
+     "Chet Holmgren",
+     "Out",
+     ""
+    ],
+    [
+     "Jalen Williams",
+     "Out",
+     ""
+    ],
+    [
+     "Cason Wallace",
+     "Out",
+     ""
+    ],
+    [
+     "Ajay Mitchell",
+     "Out",
+     ""
+    ],
+    [
+     "Thomas Sorber",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "LaMelo Ball",
+     "",
+     ""
+    ],
+    [
+     "Ayo Dosunmu",
+     "",
+     ""
+    ],
+    [
+     "Jaden McDaniels",
+     "",
+     ""
+    ],
+    [
+     "Jonathan Kuminga",
+     "",
+     ""
+    ],
+    [
+     "Rudy Gobert",
+     "",
+     ""
+    ],
+    [
+     "Terrence Shannon Jr.",
+     "Ques",
+     ""
+    ],
+    [
+     "Joan Beringer",
+     "Ques",
+     ""
+    ],
+    [
+     "Anthony Edwards",
+     "Out",
+     ""
+    ],
+    [
+     "Donte DiVincenzo",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "DEN",
+   "GS"
+  ],
+  "lists": [
+   [
+    [
+     "Jamal Murray",
+     "",
+     ""
+    ],
+    [
+     "Christian Braun",
+     "",
+     ""
+    ],
+    [
+     "Cameron Johnson",
+     "",
+     ""
+    ],
+    [
+     "Rui Hachimura",
+     "",
+     ""
+    ],
+    [
+     "Nikola Jokic",
+     "",
+     ""
+    ],
+    [
+     "Trevon Brazile",
+     "Doubt",
+     ""
+    ]
+   ],
+   [
+    [
+     "Stephen Curry",
+     "",
+     ""
+    ],
+    [
+     "Brandin Podziemski",
+     "",
+     ""
+    ],
+    [
+     "Gui Santos",
+     "",
+     ""
+    ],
+    [
+     "Yaxel Lendeborg",
+     "",
+     ""
+    ],
+    [
+     "Draymond Green",
+     "",
+     ""
+    ],
+    [
+     "De'Anthony Melton",
+     "Ques",
+     ""
+    ],
+    [
+     "Jimmy Butler",
+     "Out",
+     ""
+    ],
+    [
+     "Moses Moody",
+     "Out",
+     ""
+    ],
+    [
+     "Kristaps Porzingis",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ }
+]
