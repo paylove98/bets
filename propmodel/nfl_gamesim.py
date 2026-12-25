@@ -9,7 +9,8 @@ role shares (the anchored shares from this morning's v1.9 run), with each player
 """
 import json, sys, numpy as np, pandas as pd
 rng = np.random.default_rng(int(sys.argv[4]))
-N = 10_000
+import os
+N = int(os.environ.get('NSIM', 10_000))
 DATA_DIR, PROJ_CSV, OUT_NPZ = sys.argv[5], sys.argv[6], sys.argv[7]
 P = pd.read_parquet(f'{DATA_DIR}/play_by_play_2026.parquet'); P = P[P.season_type == 'REG']
 ST = pd.read_csv(f'{DATA_DIR}/stats_player_week_2026.csv', low_memory=False); ST = ST[ST.season_type == 'REG']
@@ -62,11 +63,20 @@ M = {AWAY: matchup(AWAY, HOME), HOME: matchup(HOME, AWAY)}
 # ---------- player roles (targets / carries from this morning's anchored v1.9 run; Dobbins (JAX) added, Hunter (JAX) added)
 PJ = pd.read_csv(PROJ_CSV)
 ROLES = {}
+def qb_designed(name):
+    """The QB's designed runs per game this season (scrambles are simulated separately). Dec 25: replaces a
+    flat 2.0 per game, which under-counted running QBs."""
+    ids = ST[ST.player_display_name == name].player_id.dropna().unique()
+    if not len(ids) or 'rusher_player_id' not in sc: return 2.0
+    games = sc[sc.passer_player_id.isin(ids)].game_id.nunique()
+    runs = sc[sc.rusher_player_id.isin(ids) & (sc.rush_attempt == 1) & (sc.qb_scramble != 1)]
+    return float(np.clip(len(runs) / games, 0.5, 12)) if games >= 3 else 2.0
 for t in (HOME, AWAY):
     pj = PJ[PJ.team == t]
     tg = {r['name']: r.mu_tgt for _, r in pj.iterrows() if r.mu_tgt >= 0.3}
     ca = {r['name']: r.mu_car for _, r in pj.iterrows() if r.mu_car >= 0.3}
-    ca[QBA['qbname_' + ('home' if t == HOME else 'away')]] = 2.0
+    qn = QBA['qbname_' + ('home' if t == HOME else 'away')]
+    ca[qn] = qb_designed(qn)
     ROLES[t] = dict(tgt=tg, car=ca)
 def pstats(name, team):
     g = ST[ST.player_display_name == name]
@@ -229,5 +239,7 @@ tie = score[:, 0] == score[:, 1]
 pj = 0.57  # home side wins OT slightly more often (stronger offence at home)
 w = np.where(rng.random(N) < pj, 1, 0); pts = np.where(rng.random(N) < 0.62, 3, 6)
 score[tie, w[tie]] += pts[tie]
-np.savez_compressed(OUT_NPZ, score=score, **{f'TS_{k}': v for k, v in TS.items()})
+PLAYERS = {f'P{side}_{k}': S[t][k] for side, t in ((0, AWAY), (1, HOME)) for k in S[t]}
+np.savez_compressed(OUT_NPZ, score=score, **{f'TS_{k}': v for k, v in TS.items()}, **PLAYERS,
+                    names=json.dumps({'away': {'tgt': PL[AWAY]['tn'], 'car': PL[AWAY]['cn']}, 'home': {'tgt': PL[HOME]['tn'], 'car': PL[HOME]['cn']}}))
 print('iterations', it, 'unfinished', (~done).sum(), 'ties', tie.sum())

@@ -1,0 +1,8 @@
+pred_id,created_at,sport,game_date,game,tip,player,team,market,threshold,model_p,price,price_time,implied,market_p,blend_p,edge,price_to_beat,stake,list,model_version,result,actual,graded_at,close_price,close_time,clv
+nfl|2026-12-25|rjharvey|rec|3|receptions_call|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,RJ Harvey,DEN,rec,3,0.70495,,,,,,,+119,,receptions_call,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|patbryant|rec|3|receptions_call|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,Pat Bryant,DEN,rec,3,0.6921,,,,,,,+125,,receptions_call,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|djmoore|rec|4|receptions_sleeper|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,DJ Moore,BUF,rec,4,0.4962,,,,,,,+262,,receptions_sleeper,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|patbryant|ryd|80|long_shot|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,Pat Bryant,DEN,ryd,80,0.2355,,,,,,,+788,,long_shot,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|khalilshakir|ryd|80|long_shot|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,Khalil Shakir,BUF,ryd,80,0.21845,,,,,,,+866,,long_shot,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|djmoore|td|1|td_sleeper|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,DJ Moore,BUF,td,1,0.25825,,,,,,,+700,,td_sleeper,nfl-v7.2,pending,,,,,
+nfl|2026-12-25|jamescook|td|1|td_most_likely|,2026-12-25T16:16:41Z,nfl,2026-12-25,BUF @ DEN,16:30,James Cook,BUF,td,1,0.70005,,,,,,,+121,,td_most_likely,nfl-v7.2,pending,,,,,

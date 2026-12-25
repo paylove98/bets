@@ -1,0 +1,17 @@
+[
+ {
+  "game": "WAS @ MIN",
+  "time": "20:00",
+  "away": 17.4239,
+  "home": 20.85295,
+  "home_win": 0.6149,
+  "total": 38.27685,
+  "home_margin_line": 7.0,
+  "line_total": 42.5,
+  "p_over": 0.35805,
+  "qbs": {
+   "WAS": "Jayden Daniels",
+   "MIN": "Kirk Cousins"
+  }
+ }
+]

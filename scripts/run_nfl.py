@@ -20,7 +20,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True); ap.add_argument('--out', default=''); ap.add_argument('--ques', default='')
     ap.add_argument('--qb', default=''); ap.add_argument('--prices'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
-    ap.add_argument('--sims', type=int, default=10000)
+    ap.add_argument('--sims', type=int, default=10000); ap.add_argument('--games', default='', help='only these games, e.g. "BUF@DEN,WAS@MIN"')
     a = ap.parse_args()
     paths = data.nfl_paths() if a.no_fetch else data.fetch_nfl()
     f, pbp = M.load(paths); tw = M.team_week(f)
@@ -28,13 +28,16 @@ def main():
     print('graded', predlog.grade(nfl_week=pd.read_csv(paths['week'], low_memory=False), nfl_games=games))
     params, note = weekly_refit('nfl', a.date); print('blend', params, note); A, B, W = params['A'], params['B'], params['W']
     G = games[games.gameday == a.date].sort_values('gametime')
+    if a.games: G = G[(G.away_team + '@' + G.home_team).isin([x.strip() for x in a.games.split(',')])]
     week = int(G.week.iloc[0])
     inj = pd.read_csv(paths['inj'], low_memory=False); inj = inj[inj.week == week]
     outk = set(inj[inj.report_status.isin(['Out', 'Doubtful'])].full_name.map(M.norm)) | {M.norm(x) for x in a.out.split(',') if x.strip()}
     qk = set(inj[inj.report_status == 'Questionable'].full_name.map(M.norm)) | {M.norm(x) for x in a.ques.split(',') if x.strip()}
     ros = pd.read_csv(paths['roster'], low_memory=False); ros = ros[ros.week == ros[ros.week <= week].week.max()]
-    actk = set(ros[ros.status == 'ACT'].full_name.map(M.norm))
-    devk = set(ros[ros.status == 'DEV'].full_name.map(M.norm))   # practice squad: eligible if elevated in one of the last 2 games
+    # (player, team) pairs: a player cut or traded keeps his old team's history, so eligibility must be checked
+    # against his current team (Dec 25: J.K. Dobbins, now JAX, was still being projected for DEN)
+    actk = set(zip(ros[ros.status == 'ACT'].full_name.map(M.norm), ros[ros.status == 'ACT'].team))
+    devk = set(zip(ros[ros.status == 'DEV'].full_name.map(M.norm), ros[ros.status == 'DEV'].team))   # practice squad: eligible if elevated in one of the last 2 games
     qb_over = dict(x.split('=') for x in a.qb.split(',') if '=' in x)
     pbp_full = pd.read_parquet(paths['pbp'])
     rows, sims, gsum = [], {}, []
@@ -45,7 +48,8 @@ def main():
             sp = x.spread_line if home else -x.spread_line; imp = x.total_line / 2 + sp / 2
             ti = M.team_inputs(f, tw, team, opp, week); pl = M.player_table(f, pbp, team, week, outk)
             recent = sorted(f[(f.team == team) & (f.week < week)].week.unique(), reverse=True)[:6]
-            elig = pl.key.isin(actk) | (pl.key.isin(devk) & pl['last'].isin(recent[:2]))
+            on_team = pl.key.map(lambda k: (k, team) in actk); on_ps = pl.key.map(lambda k: (k, team) in devk)
+            elig = on_team | (on_ps & pl['last'].isin(recent[:2]))
             pl = pl[pl['last'].isin(recent) & elig & ~pl.out & (pl.pos != 'QB')].reset_index(drop=True)
             top_qb = f[(f.team == team) & (f.week >= week - 3) & (f.attempts > 0)].groupby('player_display_name').attempts.sum().sort_values(ascending=False)
             qb_name = qb_over.get(team, top_qb.index[0] if len(top_qb) else '')
@@ -80,7 +84,8 @@ def main():
                     qbname_away=qbs[x.away_team]['_disp'], qbname_home=qbs[x.home_team]['_disp'])
         out = DATA / 'gamesims' / f'{a.date}_{x.away_team}@{x.home_team}.npz'; out.parent.mkdir(exist_ok=True)
         subprocess.run([sys.executable, str(ROOT / 'propmodel' / 'nfl_gamesim.py'), x.home_team, x.away_team, json.dumps(qarg), str(1000 + gi),
-                        str(paths['week'].parent), str(projdir / f'{a.date}_nfl.csv'), str(out)], check=True, capture_output=True)
+                        str(paths['week'].parent), str(projdir / f'{a.date}_nfl.csv'), str(out)], check=True, capture_output=True,
+                       env={**__import__('os').environ, 'NSIM': str(a.sims)})
         z = np.load(out); sc = z['score']
         gsum.append(dict(game=gm, time=x.gametime, away=float(sc[:, 0].mean()), home=float(sc[:, 1].mean()), home_win=float((sc[:, 1] > sc[:, 0]).mean()),
                          total=float(sc.sum(1).mean()), home_margin_line=float(x.spread_line), line_total=float(x.total_line),
@@ -129,7 +134,8 @@ def main():
                                     price=od, price_time=a.price_time or created, implied=imp, market_p=float(market.market_prob(imp, A, B)), blend_p=bp,
                                     edge=ev, stake=stake, list='ladder', model_version='nfl-v7.2'))
     L0 = predlog.read()
-    drop = (L0.sport == 'nfl') & (L0.game_date == a.date) & (L0.result == 'pending')   # a re-run before kickoff replaces that day's pending predictions
+    run_games = set(G.away_team + ' @ ' + G.home_team)
+    drop = (L0.sport == 'nfl') & (L0.game_date == a.date) & (L0.result == 'pending') & L0.game.isin(run_games)   # a re-run before kickoff replaces those games' pending predictions
     if drop.any(): L0[~drop].to_csv(predlog.PRED_LOG, index=False)
     print('logged', predlog.append(logrows, created_at=created), 'at', created)
     sb = scoreboard.scoreboard(sport='nfl'); print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})

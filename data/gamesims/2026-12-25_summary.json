@@ -1,0 +1,17 @@
+[
+ {
+  "game": "BUF @ DEN",
+  "time": "16:30",
+  "away": 23.13815,
+  "home": 21.03405,
+  "home_win": 0.43175,
+  "total": 44.1722,
+  "home_margin_line": -3.0,
+  "line_total": 52.5,
+  "p_over": 0.2379,
+  "qbs": {
+   "BUF": "Josh Allen",
+   "DEN": "Bo Nix"
+  }
+ }
+]
