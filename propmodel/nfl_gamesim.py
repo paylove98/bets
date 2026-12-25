@@ -12,8 +12,10 @@ rng = np.random.default_rng(int(sys.argv[4]))
 import os
 N = int(os.environ.get('NSIM', 10_000))
 DATA_DIR, PROJ_CSV, OUT_NPZ = sys.argv[5], sys.argv[6], sys.argv[7]
-P = pd.read_parquet(f'{DATA_DIR}/play_by_play_2026.parquet'); P = P[P.season_type == 'REG']
-ST = pd.read_csv(f'{DATA_DIR}/stats_player_week_2026.csv', low_memory=False); ST = ST[ST.season_type == 'REG']
+MAXWEEK = int(os.environ.get('MAXWEEK', 99))   # backtests: only data from weeks before MAXWEEK
+OPT = json.loads(os.environ.get('SIMOPTS', '{}'))  # switches for model variants being tested
+P = pd.read_parquet(f'{DATA_DIR}/play_by_play_2026.parquet'); P = P[(P.season_type == 'REG') & (P.week < MAXWEEK)]
+ST = pd.read_csv(f'{DATA_DIR}/stats_player_week_2026.csv', low_memory=False); ST = ST[(ST.season_type == 'REG') & (ST.week < MAXWEEK)]
 sc = P[P.play_type.isin(['pass', 'run']) & (P.two_point_attempt != 1)].copy()
 sc['drop'] = (sc.pass_attempt == 1) | (sc.qb_scramble == 1)
 HOME, AWAY = sys.argv[1], sys.argv[2]; QBA = json.loads(sys.argv[3])
@@ -46,8 +48,16 @@ SCRY = D[D.qb_scramble == 1].yards_gained.values.astype(float); SACKY = D[D.sack
 KO = P[(P.drive_start_transition == 'KICKOFF') & P.play_type.isin(['pass', 'run', 'punt', 'field_goal'])].groupby(['game_id', 'drive']).yardline_100.first().dropna().values  # first scrimmage play after a kickoff (mean ~70)
 pu = P[(P.play_type == 'punt') & P.kick_distance.notna()]
 PNET = (pu.kick_distance.fillna(0) - pu.return_yards.fillna(0)).values; PFROM = pu.yardline_100.values
+# ---------- penalties (Dec 25: the sim had none; real teams get ~1.9 first downs a game from defensive penalties
+# and lose ~24 yards to offensive ones). Rates and yardage come from the same play-by-play.
+_pen = P[(P.penalty == 1) & P.play_type.isin(['pass', 'run', 'no_play'])]
+_dp = _pen[_pen.penalty_team == _pen.defteam]; _op = _pen[_pen.penalty_team == _pen.posteam]
+_nplays = len(sc) + int((P.play_type == 'no_play').sum())
+DPEN = dict(p=len(_dp) / _nplays, yds=_dp.penalty_yards.fillna(5).values.astype(float), auto=_dp.first_down_penalty.fillna(0).values.astype(bool))
+OPEN = dict(p=len(_op) / _nplays, yds=_op.penalty_yards.fillna(10).values.astype(float))
+USE_PEN = OPT.get('pen', False); PR_SHIFT = OPT.get('prate_shift', 0.0); FG_MAX = OPT.get('fg_max_yl', 40)   # Dec 25 backtest: 57-yard range matched real FG attempts (2.07 vs 2.10 a game) and improved held-out totals
 # ---------- adjustments
-QB = {AWAY: QBA['away'], HOME: QBA['home']}
+QB = {AWAY: {k: (v if v == v else 1.0) for k, v in QBA['away'].items()}, HOME: {k: (v if v == v else 1.0) for k, v in QBA['home'].items()}}
 RAIN = dict(comp=1.0, ypc=1.0, fum=1.0, prate=0.0, fg=0.0)
 HFA = {HOME: 1.02, AWAY: 0.98}
 def matchup(o, d):
@@ -125,7 +135,7 @@ for it in range(400):
     q4 = clock[idx] <= 900; late = clock[idx] <= 300; h2min = (~half2[idx] & (clock[idx] - 1800 <= 120)) | (clock[idx] <= 120)
     # ---- 4th down decisions
     fourth = down[idx] == 4
-    fg_range = yl[idx] <= 37
+    fg_range = yl[idx] <= FG_MAX
     go = fourth & (((togo[idx] <= 1) & (yl[idx] <= 60) & (rng.random(len(idx)) < 0.55)) | ((togo[idx] <= 3) & (yl[idx] <= 40) & (yl[idx] > 33)) |
                    (q4 & (diff < 0) & (late | (diff < -8))))
     kick_fg = fourth & ~go & fg_range
@@ -151,12 +161,17 @@ for it in range(400):
     adj = np.where((down[j] == 3) & (togo[j] >= 5), 0.85 - base, 0) + np.where((down[j] >= 3) & (togo[j] <= 2), -0.15, 0) + np.where((down[j] == 2) & (togo[j] >= 8), 0.08, 0) \
         + np.where(down[j] == 1, -0.04, 0) + np.where(half2[j] & (d2 <= -9), 0.15, 0) + np.where(half2[j] & (d2 >= 9), -0.15, 0) \
         + np.where(latej & (d2 < 0), 0.25, 0) + np.where(latej & (d2 > 0), -0.3, 0) + np.where(h2 & (d2 <= 3), 0.2, 0)
-    ispass = rng.random(len(j)) < np.clip(base + adj, 0.15, 0.95)
+    ispass = rng.random(len(j)) < np.clip(base + adj + PR_SHIFT, 0.15, 0.95)
+    if USE_PEN:
+        u = rng.random(len(j)); is_dpen = u < DPEN['p']; is_open = (~is_dpen) & (u < DPEN['p'] + OPEN['p'])
+    else:
+        is_dpen = np.zeros(len(j), bool); is_open = np.zeros(len(j), bool)
+    pen = is_dpen | is_open
     gain = np.zeros(len(j)); stop = np.zeros(len(j), bool); tov = np.zeros(len(j), bool); tsec = np.full(len(j), 36.0)
     for side, t in ((0, AWAY), (1, HOME)):
         m = M[t]; mine = (o == side)
         # ---------------- pass plays
-        pp = np.where(ispass & mine)[0]
+        pp = np.where(ispass & mine & ~pen)[0]
         if len(pp):
             u = rng.random(len(pp)); sack = u < m['sack']; scr = (~sack) & (u < m['sack'] + m['scr']); thr = ~(sack | scr)
             g = np.zeros(len(pp))
@@ -184,7 +199,7 @@ for it in range(400):
         else:
             PL[t]['_rows'] = np.array([], int); PL[t]['_r'] = np.array([], int); PL[t]['_comp'] = np.array([], bool); PL[t]['_pos'] = np.array([], int)
         # ---------------- run plays
-        rp = np.where(~ispass & mine)[0]
+        rp = np.where(~ispass & mine & ~pen)[0]
         if len(rp):
             r = np.minimum(np.searchsorted(PL[t]['ccum'], rng.random(len(rp))), nC[t] - 1)
             g = rng.choice(TM[t]['rushY'], len(rp)) * m['yr'] * PL[t]['yc'][r]
@@ -192,6 +207,14 @@ for it in range(400):
             PL[t]['_rrows'], PL[t]['_rr'], PL[t]['_rpos'] = j[rp], r, rp
         else:
             PL[t]['_rrows'] = np.array([], int); PL[t]['_rr'] = np.array([], int); PL[t]['_rpos'] = np.array([], int)
+    if pen.any():
+        k = rng.integers(0, len(DPEN['yds']), len(j)); dy = DPEN['yds'][k]; dauto = DPEN['auto'][k] & is_dpen
+        gain = np.where(is_dpen, np.minimum(dy, yl[j] - 1), gain)            # never a touchdown from the flag itself
+        oy = OPEN['yds'][rng.integers(0, len(OPEN['yds']), len(j))]
+        gain = np.where(is_open, -np.minimum(oy, (100 - yl[j]) / 2), gain)   # half the distance to the own goal
+        tsec = np.where(pen, 8.0, tsec)
+    else:
+        dauto = np.zeros(len(j), bool)
     gain = np.round(gain)
     td = (gain >= yl[j]) & ~tov; gain = np.where(td, yl[j], gain); gain = np.maximum(gain, -(99 - yl[j]))  # no safeties beyond own goal
     safety = (yl[j] - gain >= 100) & ~tov
@@ -214,7 +237,7 @@ for it in range(400):
     clock[j] -= tsec + rng.normal(0, 3, len(j)); TS['top'][j, o] += tsec
     # outcomes
     newyl = yl[j] - gain
-    first = (gain >= togo[j]) & ~td & ~tov
+    first = ((gain >= togo[j]) | dauto) & ~td & ~tov
     TS['first'][j[first], o[first]] += 1
     # touchdowns
     if td.any():
@@ -231,6 +254,7 @@ for it in range(400):
     yl[jr] = newyl[rest]
     f = first[rest]; down[jr[f]] = 1; togo[jr[f]] = np.minimum(10, yl[jr[f]])
     nf = ~f; down[jr[nf]] += 1; togo[jr[nf]] = togo[jr[nf]] - gain[rest][nf]
+    rep = nf & is_open[rest]; down[jr[rep]] -= 1   # offensive penalty: replay the down, further back
     # turnover on downs
     tod = (down > 4) & ~done
     if tod.any(): change(tod, 100 - yl)
