@@ -44,7 +44,7 @@ for _, x in G.iterrows():
                         sim_yds_away=(z['TS_pyd'][:, 0] + z['TS_rushyd'][:, 0] + z['TS_scry'][:, 0] + z['TS_sacky'][:, 0]).mean(),
                         sim_drop_home=(z['TS_att'][:, 1] + z['TS_sack'][:, 1] + z['TS_scr'][:, 1]).mean(), sim_drop_away=(z['TS_att'][:, 0] + z['TS_sack'][:, 0] + z['TS_scr'][:, 0]).mean(),
                         sim_run_home=(z['TS_plays'][:, 1] - z['TS_att'][:, 1] - z['TS_sack'][:, 1] - z['TS_scr'][:, 1]).mean(), sim_run_away=(z['TS_plays'][:, 0] - z['TS_att'][:, 0] - z['TS_sack'][:, 0] - z['TS_scr'][:, 0]).mean(),
-                        sim_td=z['TS_td'].mean(), sim_fg=z['TS_fg'].mean(), sim_fga=z['TS_fga'].mean(), sim_punt=z['TS_punt'].mean(), sim_to=(z['TS_int'] + z['TS_fum']).mean(), sim_first=z['TS_first'].mean(),
+                        sim_cmp=z['TS_cmp'].mean(), sim_att=z['TS_att'].mean(), sim_pyd=z['TS_pyd'].mean(), sim_sack=z['TS_sack'].mean(), sim_scr=z['TS_scr'].mean(), sim_scry=z['TS_scry'].mean(), sim_rushyd=z['TS_rushyd'].mean(), sim_int=z['TS_int'].mean(), sim_fum=z['TS_fum'].mean(), sim_td=z['TS_td'].mean(), sim_fg=z['TS_fg'].mean(), sim_fga=z['TS_fga'].mean(), sim_punt=z['TS_punt'].mean(), sim_to=(z['TS_int'] + z['TS_fum']).mean(), sim_first=z['TS_first'].mean(),
                         sim_plays=z['TS_plays'].sum(1).mean(), sim_margin_sd=mar.std(), sim_total_sd=tot.std(), sim_pts_corr=np.corrcoef(sc[:, 0], sc[:, 1])[0, 1], home_score=x.home_score, away_score=x.away_score, spread=x.spread_line, total=x.total_line,
                         ml_home=x.home_moneyline, ml_away=x.away_moneyline))
         wm = anchor.tilt(sc, anchor.implied_team_totals(x.spread_line, x.total_line)); wr = np.full(len(sc), 1 / len(sc))

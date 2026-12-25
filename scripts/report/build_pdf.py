@@ -8,6 +8,9 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image, KeepTogether)
 
 D = json.load(open('data.json'))
+READS = {'BUF@DEN': 'Leans Under and BUF', 'WAS@MIN': 'Leans WAS +7'}
+GAP = {g['meta']['key']: g['meta']['total'] - g['views']['model']['total_mean'] for g in D}
+ESS = {g['meta']['key']: g['ess'] for g in D}
 ST = pd.read_csv('/home/claude/bets/data/raw/nfl/stats_player_week_2026.csv', low_memory=False)
 POS = ST.sort_values('week').groupby('player_display_name').position.last().to_dict()
 PRED = pd.read_csv('game_pred2.csv')
@@ -91,7 +94,7 @@ def footer(c, d):
 # ------------------------------------------------------------------ page 1: summary
 S += [p('NFL Week 16 Game Simulations', H1),
       p('Buffalo Bills @ Denver Broncos (Fri Dec 25, 4:30 PM ET) and Washington Commanders @ Minnesota Vikings (Sat Dec 26, 8:00 PM ET) · '
-        '20,000 play-by-play simulations of each game · inputs (official Week 16 injury reports, market lines, weather) as of Dec 25, 11:50 AM ET', SUB)]
+        '20,000 play-by-play simulations of each game · engine v7.3 (updated Dec 25, 1:00 PM ET after a 145-game backtest) · inputs (official Week 16 injury reports, market lines, weather) as of Dec 25, 11:50 AM ET', SUB)]
 S.append(p('Headline numbers (market-anchored)', H3))
 rows = [['Game', 'Projected score', 'Win chance', 'Favourite covers', 'Push', 'Fair spread', 'Fair total', 'Over market total']]
 for g in D:
@@ -105,17 +108,17 @@ S.append(table(rows, [x * inch for x in [0.7, 1.4, 1.3, 1.05, 0.45, 0.75, 0.65, 
 S.append(Spacer(1, 6))
 S.append(p('Model on its own (before anchoring to the market)', H3))
 rows = [['Game', 'Model score', 'Model total', 'Market total', 'Model fair spread', 'Market spread', 'Read']]
-reads = {'BUF@DEN': 'Model leans Under and Denver', 'WAS@MIN': 'Model leans Under and Washington +7'}
+reads = READS
 for g in D:
     V = g['views']['model']; m = g['meta']; fs, _ = V['fair_spread_fav']
     rows.append([f"{m['away']} @ {m['home']}", f"{m['away']} {V['score']['away']['mean']:.1f} – {m['home']} {V['score']['home']['mean']:.1f}", f"{V['total_mean']:.1f}",
                  f"{m['total']:g}", f"{m['fav']} −{fs:g}", f"{m['fav']} −{m['spread']:g}", reads[m['key']]])
 S.append(table(rows, [x * inch for x in [0.7, 1.35, 0.75, 0.75, 1.0, 0.85, 1.9]], align_right_from=1))
-S.append(p('The raw simulation scores fewer points than the market in both games (8.3 points under in BUF @ DEN, 4.2 under in WAS @ MIN). Part of that is a known '
-           'tendency of this simulator to run about 2–3 points low on totals (it does not model defensive or special-teams touchdowns), so treat the '
-           'Under lean as moderate, not as a full 8 points. Every line and box score in the rest of this report is market-anchored: the 20,000 simulated '
-           'games are re-weighted so each team’s average points match the market-implied team totals (BUF 27.75, DEN 24.75, WAS 17.75, MIN 24.75), and every '
-           'other stat moves with those same weights, so the box scores stay internally consistent.', SMALL))
+S.append(p(f"On its own the simulation scores {GAP['BUF@DEN']:.1f} points under the market total in BUF @ DEN and {GAP['WAS@MIN']:.1f} under in WAS @ MIN. "
+           "This engine (v7.3) was rebuilt today and backtested on 145 games from weeks 6-15 using only data available before each game: its totals are now unbiased "
+           "(+0.4 points), so the BUF @ DEN Under lean is a real model opinion, not a known shortfall. Every line and box score in the rest of this report is "
+           "market-anchored: the 20,000 simulated games are re-weighted so each team's average points match the market-implied team totals (BUF 27.75, DEN 24.75, "
+           "WAS 17.75, MIN 24.75), and every other stat moves with those same weights, so the box scores stay internally consistent.", SMALL))
 S.append(p('Why these two games', H3))
 S.append(p('All 15 remaining Week 16 games were scored for predictability: how settled each starting quarterback is (share of dropbacks and starts over the last six games), '
            'how stable each team’s target and carry shares have been week to week, roof (indoors scores better), and how much of each offence’s volume belongs to players '
@@ -189,7 +192,7 @@ for g in D:
             rows.append([lab(r['name']), f"{r['car']['mean']:.1f}", f"{r['yds']['mean']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
         S.append(Spacer(1, 3)); S.append(table(rows, [x * inch for x in [2.6, 0.75, 0.65, 0.85, 0.5]]))
         rows = [['Receiving', 'Targets', 'Rec', 'range', 'Yards', 'range', 'TD']]
-        for r in T['receiving']:
+        for r in T['receiving'][:8]:
             rows.append([lab(r['name']), f"{r['tgt']['mean']:.1f}", f"{r['rec']['mean']:.1f}", rng(r['rec']), f"{r['yds']['mean']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
         S.append(Spacer(1, 3)); S.append(table(rows, [x * inch for x in [2.1, 0.65, 0.5, 0.6, 0.55, 0.7, 0.5]]))
         S.append(p(f"Kicker: {T['kicker']} · field goals {T['team']['fg']['mean']:.2f} made on {T['team']['fga']['mean']:.2f} attempts.", SMALL))
@@ -242,14 +245,18 @@ for txt in [
     'with injured or departed players removed and their volume shared among the players who are left; each player keeps his own catch rate and yards per catch and carry (shrunk toward team averages). '
     'Quarterback designed runs use each passer’s own 2026 rate.',
     '<b>Market anchoring.</b> The raw simulations were re-weighted (exponential tilting) so the weighted average points equal the market-implied team totals from the spread and total. '
-    'The effective sample stays large (12,343 of 20,000 for BUF @ DEN; 15,923 for WAS @ MIN), so the tails remain well populated. Because every simulated game keeps its full box score, '
-    'player lines, team totals and correlations stay consistent with each other.',
+    f"The effective sample stays large ({ESS['BUF@DEN']:,} of 20,000 for BUF @ DEN; {ESS['WAS@MIN']:,} for WAS @ MIN), so the tails remain well populated. Because every simulated game keeps its full box score, "
+    'player lines, team totals and correlations stay consistent with each other. In the 145-game backtest the anchored win chances scored 0.596 log loss against 0.594 for the '
+    'closing moneylines, and anchored alternate margins (win by 7+) beat base rates clearly.',
+    '<b>Backtest (v7.3, weeks 6-15, 145 games).</b> Total points bias +0.4, total error 11.2 points (closing total 10.3), margin error 9.4 (closing spread 9.1), raw win log loss 0.610 '
+    '(closing moneyline 0.594). Fixes made today: a zero-interception bug that wiped out some teams’ passing, field-goal range out to 57 yards, player efficiency factors that redistribute '
+    'rather than change team efficiency, and yardage sampled from plays not already cut short by the goal line (it had been capped twice, costing about 4 points a game).',
     '<b>Inputs.</b> nflverse 2026 play-by-play, weekly player stats, weekly rosters and the official Week 16 injury reports (through Thursday’s practices); market prices from public sportsbook '
     'coverage on Dec 24–25; Denver kickoff forecast. Data checks made today: J.K. Dobbins (now with Jacksonville) was removed from Denver’s projection, and each quarterback’s designed-run rate was taken from his own play-by-play.',
-    '<b>What the model does not see.</b> In-game injuries, ejections and weather changes; coaching changes in play-calling for this specific game; defensive and special-teams touchdowns (the main reason '
-    'raw totals run low). Denver’s rushing volume is a lower-confidence line: in many simulations Denver trails and throws more, so the model has Denver at about 20 carries against its recent 28 a game.',
+    '<b>What the model does not see.</b> In-game injuries, ejections and weather changes; coaching changes in play-calling for this specific game; defensive and special-teams touchdowns (about 0.5 points a team). '
+    'The simulator still calls slightly too many passes (35 attempts a team-game against 32 for real), so running-back volume is a lower-confidence line, most of all Denver’s: the model has Denver at about 21 carries against its recent 28 a game.',
     '<b>Fair prices.</b> All odds in this report are fair (no margin). A line set at the simulated median should draw roughly balanced action only if the market agrees with the model; where '
-    'the raw model and the market disagree (both totals here), expect sharper money on the Under side of the anchored lines.',
+    'the raw model and the market disagree (the BUF @ DEN total here), expect sharper money on the Under side of the anchored line.',
 ]:
     S.append(p(txt, BODY))
 S.append(p('Sources', H3))

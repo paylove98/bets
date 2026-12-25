@@ -28,6 +28,7 @@ att = D[(D.sack != 1) & (D.qb_scramble != 1)]
 LG = dict(sack=D.sack.mean(), scr=(D.qb_scramble == 1).mean(), intr=att.interception.mean(), comp=att.complete_pass.mean(),
           ypc=att[att.complete_pass == 1].yards_gained.mean(), ypr=R.yards_gained.mean(), fum=R.fumble_lost.mean(), fumc=att[att.complete_pass == 1].fumble_lost.mean())
 neutral = sc[(sc.down <= 3) & (sc.qtr <= 3) & (sc.score_differential.abs() <= 7)]
+UNCAP = dict(p=OPT.get('uncap_p', 30), r=OPT.get('uncap_r', 20)) if OPT.get('uncap', True) else dict(p=0, r=0)
 def team(t):
     o, d = sc[sc.posteam == t], sc[sc.defteam == t]
     oD, dD = o[o['drop']], d[d['drop']]; oa, da = att[att.posteam == t], att[att.defteam == t]
@@ -41,7 +42,10 @@ def team(t):
         ypc=shrink(oa[oa.complete_pass == 1].yards_gained.mean(), oa.complete_pass.sum(), LG['ypc'], 150),
         dypc=shrink(da[da.complete_pass == 1].yards_gained.mean(), da.complete_pass.sum(), LG['ypc'], 150),
         ypr=shrink(oR.yards_gained.mean(), len(oR), LG['ypr'], 200), dypr=shrink(dR.yards_gained.mean(), len(dR), LG['ypr'], 200),
-        compY=oa[oa.complete_pass == 1].yards_gained.values.astype(float), rushY=oR.yards_gained.values.astype(float))
+        # Dec 25: sample yardage from plays that started far enough from the goal line not to be cut short; the sim
+        # applies the goal-line cap itself. Sampling all plays capped them twice (yards per completion ran 10.4 vs 11.4).
+        compY=oa[(oa.complete_pass == 1) & (oa.yardline_100 > UNCAP['p'])].yards_gained.values.astype(float),
+        rushY=oR[oR.yardline_100 > UNCAP['r']].yards_gained.values.astype(float))
     return T
 TM = {t: team(t) for t in (HOME, AWAY)}
 SCRY = D[D.qb_scramble == 1].yards_gained.values.astype(float); SACKY = D[D.sack == 1].yards_gained.values.astype(float)
@@ -102,7 +106,13 @@ for t in (AWAY, HOME):
     names_c = list(ROLES[t]['car']); w_c = np.array([ROLES[t]['car'][n] for n in names_c]); yc = []
     for n in names_c:
         _, _, _, ca, ru = pstats(n, t); yc.append(shrink(ru / ca if ca else trr, ca, trr, 60) / trr)
-    PL[t] = dict(tn=names_t, tcum=np.cumsum(w_t / w_t.sum()), cr=np.array(cr), yr=np.array(yr), cn=names_c, ccum=np.cumsum(w_c / w_c.sum()), yc=np.array(yc))
+    cr, yr, yc = np.array(cr), np.array(yr), np.array(yc)
+    if OPT.get('normp', True):
+        # Dec 25: player factors redistribute the team's efficiency, they must not change it. Without this the
+        # target-weighted factors averaged below 1 and yards per completion ran 8% low (10.4 vs 11.4).
+        wt = w_t / w_t.sum(); cr = cr / np.sum(wt * cr); yr = yr / (np.sum(wt * cr * yr) / np.sum(wt * cr))
+        wc = w_c / w_c.sum(); yc = yc / np.sum(wc * yc)
+    PL[t] = dict(tn=names_t, tcum=np.cumsum(w_t / w_t.sum()), cr=cr, yr=yr, cn=names_c, ccum=np.cumsum(w_c / w_c.sum()), yc=yc)
 # ---------- simulation state
 T2I = {AWAY: 0, HOME: 1}; OFF = np.zeros(N, int)  # 0 = PIT has the ball
 recv_first = rng.random(N) < 0.5  # who receives the opening kickoff

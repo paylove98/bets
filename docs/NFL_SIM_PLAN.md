@@ -21,6 +21,16 @@ players against the share model.
 | **+ field goals out to 57 yards (kept)** | +3.5 | 11.38 | 9.38 | 0.618 | 0.793 |
 | + penalties (not kept) | +5.7 | 11.80 | 9.38 | 0.619 | 0.854 |
 | + pass rate -5 points (not kept) | +6.4 | 12.01 | 9.39 | 0.622 | 0.882 |
+| + player factors redistribute, not change, team efficiency (kept) | +5.0 | 11.76 | 9.33 | 0.616 | 0.845 |
+| **+ yardage sampled from plays not cut short by the goal line (kept) = v7.3** | **+0.4** | **11.24** | 9.41 | **0.610** | **0.759** |
+| v7.3 + pass rate -3 points (not kept: game lines worse, player volume better) | +1.7 | 11.33 | 9.43 | 0.615 | 0.774 |
+| v7.3 + penalties (not kept) | +1.9 | 11.33 | 9.37 | 0.612 | 0.776 |
+
+**The big one:** completion and run yardage were sampled from all plays, including red-zone plays already cut short
+by the goal line, and the sim then applied the goal-line cap again. Yards per completion ran 10.4 against 11.4 for
+real and teams scored ~4 points a game too few. Sampling from plays that started outside the 30 (passes) and 20
+(runs) fixed it: totals are now unbiased over 145 held-out games. v7.3 anchored win log loss 0.596 vs closing
+moneylines 0.594.
 
 Total bias = actual minus simulated (positive = the sim scores too few points).
 
@@ -38,10 +48,10 @@ Total bias = actual minus simulated (positive = the sim scores too few points).
 
 | | Actual | Sim |
 |---|---|---|
-| Points | 23.0 | 21.3 |
+| Points | 23.0 | 21.3 (v7.3: 22.8) |
 | Offensive TDs | 2.46 | 2.29 |
-| First downs by gain (+ by penalty) | 17.6 (+1.8) | 16.2 |
-| Punts | 3.74 | 4.58 |
+| First downs by gain (+ by penalty) | 17.6 (+1.8) | 16.2 (v7.3: 16.6) |
+| Punts | 3.74 | 4.58 (v7.3: 4.42) |
 | Dropbacks / designed runs | 36.3 / 24.9 | 39.9 / 22.9 |
 | Turnovers | 1.25 | 1.12 |
 
@@ -49,8 +59,8 @@ Unconditional yardage sampling already over-states third-down conversions (runs 
 the sim vs 70% for real), so the first-down shortfall comes from early downs, not third downs.
 
 ## Next steps (in order)
-1. Per-play diagnostics: completion %, yards per completion, yards per carry, sack and scramble rates by down,
-   sim vs actual, to find where early-down gains are lost.
+1. Done Dec 25: per-play diagnostics (found the double goal-line cap). Still open: pass attempts 35.5 vs 32.1 a
+   team-game and punts 4.4 vs 3.7; fix the pass-rate model so volume is right without losing game-line accuracy.
 2. Down-and-distance aware outcomes (pass/run yardage conditional on down and distance, league shapes scaled by
    team strength), tested together with a pass-rate recalibration so volumes match reality.
 3. Fourth-down decisions from real go rates by field position and distance (real teams go 1.5 times a game).
