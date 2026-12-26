@@ -24,6 +24,11 @@ for name in names:
     R = pd.concat(parts, ignore_index=True)
     res = BT.score(R)
     if name in ('full',): R.to_csv(BACKTESTS / f'nba_{name}_predictions.csv.gz', index=False)
+    # every config keeps its per-player predictions so feature tests can be paired and clustered by game
+    # (scripts/compare_backtests.py; docs/EVALUATION.md)
+    (BACKTESTS / 'preds').mkdir(exist_ok=True)
+    keep = ['key', 'date', 'team', 'opp', 'points', 'rebounds', 'assists', 'act_min'] + [c for c in ('pts15', 'pts20', 'pts25', 'reb8', 'reb10', 'ast5', 'ast7', 'dd') if c in R]
+    R[keep].round(4).to_csv(BACKTESTS / 'preds' / f'nba_{name}.csv.gz', index=False)
     json.dump(res, open(BACKTESTS / f'nba_{name}.json', 'w'), indent=1)
     res['_min_mae'] = float((R['min'] - R.act_min).abs().mean()); json.dump(res, open(BACKTESTS / f'nba_{name}.json', 'w'), indent=1)
     print(name, f"{time.time()-t0:.0f}s nights {res['_nights']} players {res['_players']} logloss {res['_total_logloss']:.4f} pts_mae {res['_pts_mae']:.2f} min_mae {res['_min_mae']:.2f}", flush=True)

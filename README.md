@@ -61,6 +61,18 @@ all where the model and the player's own history agree within 10 points.
   (stake 0) until it recovers (`scoreboard.by_band`).
 - No money at all until the blend beats bet365 on 500 graded priced props.
 
+## Evaluation (overhauled Dec 26; details and sources in docs/EVALUATION.md)
+    python scripts/evaluate_all.py      # full report: docs/reports/<date>_evaluation.md
+- Proper scores only (log loss, Brier). Units at the "price to beat" are not evidence (that price comes from the model).
+- The sample that counts is **games**: every interval is clustered by game, since one game's 150-230 ladder rungs move together.
+- "Beats bet365" = blend-minus-bet365 log loss below zero at one-sided 95% (game-clustered), the model's coefficient in a
+  horse-race regression against the price above zero, and a calibrated blend. A proposed money gate built on this
+  (40+ priced games) is in docs/EVALUATION.md; the active gate in config.py is unchanged until approved.
+- Tracked lists are judged against the Poisson-binomial distribution of their own probabilities.
+- Feature tests are paired on identical player-games, clustered, Holm-corrected; every config saves its predictions
+  to data/backtests/preds/.
+- Single-game misses are investigated only for data or process errors (roster, team, injury, line).
+
 ## How the pieces fit
 | File | What it does |
 |---|---|
@@ -70,6 +82,7 @@ all where the model and the player's own history agree within 10 points.
 | `propmodel/staking.py` | 5% edge threshold, quarter Kelly, 2% per-game and 5% daily caps, money gate |
 | `propmodel/correction.py` | correction layer for repeated misses |
 | `propmodel/predlog.py` | prediction log and automatic grading |
+| `propmodel/evaluate.py`, `propmodel/evalreport.py` | game-clustered tests, calibration, encompassing test, list tests, proposed gate |
 | `propmodel/scoreboard.py` | model vs bet365 vs blend; by prop type and price band; stopped bands; CLV |
 | `propmodel/backtest.py`, `scripts/backtest_nba.py` | walk-forward backtest, feature on/off tests, player-history benchmark |
 

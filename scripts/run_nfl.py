@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import numpy as np, pandas as pd
-from propmodel import nfl_model as M, nfl_qb, predlog, scoreboard, market, staking, data
+from propmodel import evalreport, nfl_model as M, nfl_qb, predlog, scoreboard, market, staking, data
 from propmodel.config import DATA
 from run_daily import blend_params, weekly_refit   # same blend state file as the NBA run
 
@@ -141,6 +141,7 @@ def main():
     if drop.any(): L0[~drop].to_csv(predlog.PRED_LOG, index=False)
     print('logged', predlog.append(logrows, created_at=created), 'at', created)
     sb = scoreboard.scoreboard(sport='nfl'); print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})
+    print(evalreport.daily_text('nfl'))   # game-clustered evaluation (docs/EVALUATION.md)
     print('money allowed:', staking.money_allowed(sb))
     ga = scoreboard.gap_audit('nfl', a.date)
     if len(ga):

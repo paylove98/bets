@@ -34,6 +34,12 @@ md += ['## This week', '', f'- Predictions logged: {len(wk)}; graded: {int(wk.re
 st = ROOT / 'data' / 'blend_state.json'
 if st.exists():
     j = json.load(open(st)); md += ['## Blend weights (model share W)', ''] + [f"- {k.upper()}: W {v['current']['W']:.2f}, refit {v['last_refit']}" for k, v in j.items()] + ['']
+# game-clustered evaluation, lists against their own probabilities, closing line (docs/EVALUATION.md)
+from propmodel import evalreport
+md += ['## Evaluation (game-clustered; the sample that counts is games)', ''] + [evalreport.daily_text(sp) for sp in ('nba', 'nfl')] + ['']
+lt = evalreport.lists_section(L)
+if len(lt):
+    md += ['| Sport | List | n | Hits | Expected | Percentile |', '|---|---|---|---|---|---|'] + [f'| {r.sport} | {r.list} | {r.n} | {r.hits} | {r.expected:.1f} | {r.pct:.0f} |' for r in lt.itertuples()] + ['']
 log = subprocess.run(['git', '-C', str(ROOT), 'log', f'--since={since}', '--pretty=- %ad %s', '--date=short'], capture_output=True, text=True).stdout
 md += ['## What changed in the model and why', '', log or '- no changes', '']
 out = ROOT / 'docs' / 'reports' / f'{a.date}.md'; out.parent.mkdir(parents=True, exist_ok=True); out.write_text('\n'.join(md))

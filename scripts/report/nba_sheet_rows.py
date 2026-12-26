@@ -1,0 +1,30 @@
+"""Rows for the NBA tab's pick blocks (one per game, sleepers/long shots, double-doubles) from a day's tracked file.
+    python scripts/report/nba_sheet_rows.py DATE TIMES_JSON [NOTES_JSON] > rows.json"""
+import sys, json, pathlib
+ROOT = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT))
+import pandas as pd
+from propmodel import nba_model as M
+date, T = sys.argv[1], json.loads(sys.argv[2]); note = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
+t = pd.read_csv(ROOT / f'data/picks/{date}_nba_tracked.csv'); R = pd.read_csv(ROOT / f'data/projections/{date}_nba.csv').set_index('key')
+b = pd.read_csv(ROOT / 'data/raw/nba/player_box_2027.csv', low_memory=False); b = b[b.game_date < date]
+b['key'] = b.athlete_display_name.map(M.norm); b['mins'] = pd.to_numeric(b.minutes, errors='coerce'); b = b[b.mins > 0].sort_values('game_date')
+col = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}; lab = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
+order = list(T)
+def rec(r):
+    g = b[b.key == M.norm(r.player)]
+    s = ((g.points >= 10).astype(int) + (g.rebounds >= 10).astype(int) + (g.assists >= 10).astype(int) >= 2) if r.market == 'dd' else g[col[r.market]] >= r.threshold
+    p = R.loc[M.norm(r.player)]
+    return f"Projects {p.mu_pts:.1f}/{p.mu_reb:.1f}/{p.mu_ast:.1f} in {p['min']:.0f} min. {int(s.sum())} of {len(s)} games, {int(s.tail(10).sum())} of his last 10." + note.get(r.player, '')
+prop = lambda r: 'Double-double' if r.market == 'dd' else f"{int(r.threshold)}+ {lab[r.market]}"
+beat = lambda x: "'" + (str(x) if str(x).startswith('-') else '+' + str(x).lstrip('+'))
+row = lambda *a: list(a) + [None] * (11 - len(a))
+out = {}
+for L, k, lbl in [('one_per_game', 'opg', 'track'), ('dd_per_game', 'dd', None)]:
+    x = t[t.list == L].copy(); x['o'] = x.game.map(order.index); x = x.sort_values('o')
+    out[k] = [row(f"{T[r.game]} {r.game}", f"{r.player} ({r.team})", prop(r), f"{round(r.model_p * 100)}%", beat(r.price_to_beat), lbl, rec(r)) for r in x.itertuples()]
+out['sl'] = []
+for g in order:
+    for L, nm in [('sleeper', 'Sleeper'), ('long_shot', 'Long shot')]:
+        r = next(t[(t.list == L) & (t.game == g)].itertuples())
+        out['sl'].append(row(f"{T[g]} {g}", f"{r.player} ({r.team})", prop(r), f"{round(r.model_p * 100)}%", beat(r.price_to_beat), nm, rec(r)))
+print(json.dumps(out, ensure_ascii=False))

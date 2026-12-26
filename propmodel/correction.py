@@ -6,24 +6,34 @@ from scipy.optimize import minimize
 from .market import logit, sigmoid, log_loss
 
 
-def features(df, pcol):
+# v2 (Dec 26): the prop line itself enters the correction (t and z*t), so one stat's correction can bend
+# differently at 15 and 25 points. On the held-out 2026-27 season it beat the pooled v1 by 0.00046 log loss
+# per prop, game-clustered t = -4.3 (docs/EVALUATION.md). Weight vectors of length 6 are v1, length 8 are v2.
+MID = {'pts': 20, 'reb': 9, 'ast': 6, 'dd': 1}; SCALE = {'pts': 5, 'reb': 1, 'ast': 1, 'dd': 1}
+
+
+def features(df, pcol, stat=None, version=1):
     z = logit(df[pcol].values)
     pos = df['pos'].astype(str).str[:1]
-    return np.column_stack([np.ones(len(df)), z, z ** 2 / 10, (df['min'].values - 28) / 10,
-                            (pos == 'G').astype(float), (pos == 'C').astype(float)])
+    cols = [np.ones(len(df)), z, z ** 2 / 10, (df['min'].values - 28) / 10, (pos == 'G').astype(float), (pos == 'C').astype(float)]
+    if version == 2:
+        lines = STAT_LINES[stat][1]   # no extrapolation: lines outside the trained ones use the nearest trained line's shape
+        tt = (np.clip(df['t'].values, min(lines), max(lines)) - MID[stat]) / SCALE[stat]; cols += [tt, z * tt]
+    return np.column_stack(cols)
 
 
-def fit(df, pcol, y, l2=1.0):
-    X = features(df, pcol); y = np.asarray(y, float)
-    w0 = np.array([0, 1, 0, 0, 0, 0], float)
+def fit(df, pcol, y, l2=1.0, stat=None, version=1):
+    X = features(df, pcol, stat, version); y = np.asarray(y, float)
+    w0 = np.array([0, 1, 0, 0, 0, 0] + ([0, 0] if version == 2 else []), float)
     def nll(w):
         p = np.clip(sigmoid(X @ w), 1e-6, 1 - 1e-6)
         return -(y * np.log(p) + (1 - y) * np.log(1 - p)).sum() + l2 * ((w - w0) ** 2).sum()
     return minimize(nll, w0, method='L-BFGS-B').x
 
 
-def apply(df, pcol, w):
-    return sigmoid(features(df, pcol) @ w)
+def apply(df, pcol, w, stat=None):
+    w = np.asarray(w, float)
+    return sigmoid(features(df, pcol, stat, 2 if len(w) == 8 else 1) @ w)
 
 
 STAT_LINES = {'pts': ('points', [15, 20, 25], (10, 30)), 'reb': ('rebounds', [8, 10], (6, 12)), 'ast': ('assists', [5, 7], (3, 9)), 'dd': (None, [1], (1, 1))}
@@ -38,9 +48,9 @@ def _stack(R, stat):
     return pd.concat(parts, ignore_index=True)
 
 
-def fit_all(R):
-    """One correction per stat (pooled over its lines). Returns {stat: weights}."""
-    return {st: fit(_stack(R, st), 'p', _stack(R, st).y).tolist() for st in STAT_LINES}
+def fit_all(R, version=1):
+    """One correction per stat (pooled over its lines; v2 also uses the line). Returns {stat: weights}."""
+    return {st: fit(_stack(R, st), 'p', _stack(R, st).y, stat=st, version=version).tolist() for st in STAT_LINES}
 
 
 def correct_frame(df, weights):
@@ -53,5 +63,6 @@ def correct_frame(df, weights):
         for c in cols:
             if c not in out: continue
             out[c + '_raw'] = out[c]
-            out[c] = apply(pd.DataFrame({'p': out[c].values, 'min': out['min'].values, 'pos': out['pos'].values}), 'p', np.array(w))
+            t = 1 if st == 'dd' else int(c[len(st):])
+            out[c] = apply(pd.DataFrame({'p': out[c].values, 'min': out['min'].values, 'pos': out['pos'].values, 't': t}), 'p', np.array(w), stat=st)
     return out

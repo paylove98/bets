@@ -10,7 +10,7 @@ import sys, json, argparse, pathlib
 from datetime import datetime, timezone
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
-from propmodel import nba_model as M, predlog, scoreboard, market, staking, data, correction
+from propmodel import evalreport, nba_model as M, predlog, scoreboard, market, staking, data, correction
 from propmodel.config import DATA, BLEND, LIMITS
 
 STATE = DATA / 'blend_state.json'
@@ -175,6 +175,7 @@ def main():
     added = predlog.append(rows, created_at=created); print('logged', added, 'predictions at', created)
     sb = scoreboard.scoreboard(sport='nba')
     print('scoreboard', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in sb.items() if k != 'calibration'})
+    print(evalreport.daily_text('nba'))   # game-clustered evaluation (docs/EVALUATION.md)
     money = staking.money_allowed(sb); print('money allowed:', money)
     ga = scoreboard.gap_audit('nba', a.date)
     if len(ga):

@@ -1,0 +1,9 @@
+tested_on,sport,test,vs,sample,games,mean_diff,lo,hi,p,holm_p_batch,decision,note
+2026-12-26,nba,correction v1 (pooled per stat),raw model,held-out 2026-27,370,-0.0069,-0.0107,-0.0036,,,"keep (already live)",per-stat range of four stats; all four intervals below zero
+2026-12-26,nba,correction v2 (threshold-aware),correction v1,held-out 2026-27,365,-0.00046,-0.00067,-0.00026,0.00002,0.00006,adopt,"pts/reb/ast; dd unchanged (one line)"
+2026-12-26,nba,correction per-line (separate weights per line),correction v1,held-out 2026-27,365,-0.00044,-0.00065,-0.00022,0.00007,0.00014,"not adopted (v2 equal and covers every line)",
+2026-12-26,nba,correction rolling weekly refit,correction v1 static,held-out 2026-27,365,-0.00005,-0.00011,0.00002,0.18,0.18,no change,
+2026-12-26,nba,config v6,full (v7),191 nights paired,1415,0.00101,0.00062,0.00142,,0.00,current better,re-check of Dec 23 decision
+2026-12-26,nba,config disp_high,full (v7),191 nights paired,1415,0.00045,0.00008,0.00084,,0.04,current better,old unpaired totals called it a tie
+2026-12-26,nba,config recent_5,full (v7),191 nights paired,1415,0.00005,-0.00027,0.00035,,0.76,no change,
+2026-12-26,nfl,game sim v7.3 without player-factor normalisation,v7.3,145 games weeks 6-15,145,-0.0163,-0.0376,0.0055,0.14,,no change,over/under log loss; win -0.0007 [-0.0119 +0.0105]
