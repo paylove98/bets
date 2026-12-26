@@ -38,3 +38,37 @@ Units at the price to beat are not reported: that price is built from the model'
 ## Closing line
 - 230 rungs with an opening and closing price, 133 moved. Mean CLV +0.51 (one game: no interval)%.
 - Did the price move toward the model? coefficient +0.016 (se 0.009); >0 = yes.
+
+## NBA walk-forward backtest (191 nights, 1415 games, 241,864 player-lines)
+- Model vs player-history baseline: -0.0208 [-0.0226, -0.0189].
+| line | mean p | rate | cal. intercept | cal. slope [95%] | ECE / perfect-calibration floor | resolution |
+|---|---|---|---|---|---|---|
+| ast5 | 0.187 | 0.176 | -0.108 | 1.20 [1.16, 1.24] | 6.02 (p 0.00) | 0.0509 |
+| ast7 | 0.089 | 0.081 | -0.125 | 1.24 [1.19, 1.29] | 6.37 (p 0.00) | 0.0208 |
+| dd | 0.080 | 0.072 | -0.137 | 1.00 [0.94, 1.06] | 4.67 (p 0.00) | 0.0133 |
+| pts15 | 0.278 | 0.286 | +0.070 | 0.84 [0.81, 0.87] | 3.28 (p 0.00) | 0.0770 |
+| pts20 | 0.146 | 0.156 | +0.114 | 0.89 [0.85, 0.93] | 3.92 (p 0.00) | 0.0441 |
+| pts25 | 0.075 | 0.076 | +0.035 | 0.94 [0.89, 0.99] | 3.10 (p 0.00) | 0.0182 |
+| reb10 | 0.075 | 0.072 | -0.051 | 1.07 [1.02, 1.13] | 4.76 (p 0.00) | 0.0154 |
+| reb8 | 0.139 | 0.142 | +0.033 | 1.01 [0.97, 1.06] | 4.42 (p 0.00) | 0.0346 |
+
+## NBA feature tests, paired and Holm-corrected
+| config | games | alt minus current | 95% | Holm p | verdict |
+|---|---|---|---|---|---|
+| disp_high | 1415 | +0.00045 | [+0.00008, +0.00084] | 0.04 | current better |
+| recent_5 | 1415 | +0.00005 | [-0.00027, +0.00035] | 0.76 | no detectable difference |
+| v6 | 1415 | +0.00101 | [+0.00062, +0.00142] | 0.00 | current better |
+
+## NFL game simulator (145 held-out games, weeks 6-15)
+| step | vs | win log loss diff | over log loss diff | total abs error diff (pts) |
+|---|---|---|---|---|
+| + field goals to 57 yds | base | -0.0007 [-0.0058, +0.0041] | -0.0204 [-0.0320, -0.0086] | -0.10 [-0.25, +0.05] |
+| + player factors normalised | diag | -0.0022 [-0.0147, +0.0102] | +0.0521 [+0.0270, +0.0764] | +0.37 [+0.09, +0.65] |
+| + yardage not cut at goal line (v7.3) | normp | -0.0059 [-0.0196, +0.0088] | -0.0867 [-0.1453, -0.0272] | -0.52 [-1.26, +0.22] |
+| v7.3 + pass-rate shift | uncap | +0.0057 [-0.0009, +0.0119] | +0.0157 [-0.0014, +0.0328] | +0.09 [-0.13, +0.31] |
+| v7.3 + penalties | uncap | +0.0023 [-0.0050, +0.0095] | +0.0176 [-0.0016, +0.0364] | +0.09 [-0.16, +0.34] |
+| v7.3 without player-factor normalisation | uncap | -0.0007 [-0.0119, +0.0105] | -0.0163 [-0.0376, +0.0055] | -0.14 [-0.44, +0.15] |
+
+- v7.3 vs market, win log loss: +0.0160 [-0.0242, +0.0571]; total abs error: +0.98 [+0.34, +1.60] pts; margin abs error: +0.30 [-0.30, +0.92] pts.
+- v7.3 over/under against a coin flip at the market total: +0.0654 [+0.0160, +0.1147]; spread cover vs coin flip: +0.0124 [-0.0315, +0.0572]. Positive = worse than 50/50.
+- Player props (weeks 9-15): game sim minus share model +0.0067 [-0.0003, +0.0137]; anchored sim minus share model +0.0056 [-0.0016, +0.0127]; share model calibration slope 0.96 [0.89, 1.04].
