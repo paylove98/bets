@@ -1,14 +1,29 @@
 [
  {
+  "game": "CIN @ IND",
+  "time": "16:30",
+  "away": 27.3734,
+  "home": 19.4945,
+  "home_win": 0.26335,
+  "total": 46.8679,
+  "home_margin_line": -9.5,
+  "line_total": 53.5,
+  "p_over": 0.28885,
+  "qbs": {
+   "CIN": "Joe Burrow",
+   "IND": "Anthony Richardson"
+  }
+ },
+ {
   "game": "WAS @ MIN",
   "time": "20:00",
-  "away": 19.0057,
-  "home": 22.4117,
-  "home_win": 0.615,
-  "total": 41.4174,
+  "away": 19.23095,
+  "home": 22.33695,
+  "home_win": 0.60365,
+  "total": 41.5679,
   "home_margin_line": 7.0,
   "line_total": 42.5,
-  "p_over": 0.4647,
+  "p_over": 0.4676,
   "qbs": {
    "WAS": "Jayden Daniels",
    "MIN": "Kirk Cousins"

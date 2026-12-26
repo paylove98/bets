@@ -19,6 +19,7 @@ MKS = {'RC': 'rec', 'RY': 'ryd', 'RU': 'rush', 'TD': 'td'}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True); ap.add_argument('--out', default=''); ap.add_argument('--ques', default='')
+    ap.add_argument('--play', default='', help='questionable on the report but expected to play (full practice, coach says so): treated as active')
     ap.add_argument('--qb', default=''); ap.add_argument('--prices'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--sims', type=int, default=10000); ap.add_argument('--games', default='', help='only these games, e.g. "BUF@DEN,WAS@MIN"')
     a = ap.parse_args()
@@ -33,6 +34,7 @@ def main():
     inj = pd.read_csv(paths['inj'], low_memory=False); inj = inj[inj.week == week]
     outk = set(inj[inj.report_status.isin(['Out', 'Doubtful'])].full_name.map(M.norm)) | {M.norm(x) for x in a.out.split(',') if x.strip()}
     qk = set(inj[inj.report_status == 'Questionable'].full_name.map(M.norm)) | {M.norm(x) for x in a.ques.split(',') if x.strip()}
+    qk -= {M.norm(x) for x in a.play.split(',') if x.strip()}
     ros = pd.read_csv(paths['roster'], low_memory=False); ros = ros[ros.week == ros[ros.week <= week].week.max()]
     # (player, team) pairs: a player cut or traded keeps his old team's history, so eligibility must be checked
     # against his current team (Dec 25: J.K. Dobbins, now JAX, was still being projected for DEN)
