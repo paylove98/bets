@@ -51,6 +51,21 @@ TM = {t: team(t) for t in (HOME, AWAY)}
 SCRY = D[D.qb_scramble == 1].yards_gained.values.astype(float); SACKY = D[D.sack == 1].yards_gained.values.astype(float)
 KO = P[(P.drive_start_transition == 'KICKOFF') & P.play_type.isin(['pass', 'run', 'punt', 'field_goal'])].groupby(['game_id', 'drive']).yardline_100.first().dropna().values  # first scrimmage play after a kickoff (mean ~70)
 pu = P[(P.play_type == 'punt') & P.kick_distance.notna()]
+# ---------- 4th-down go rates (Dec 26, switch 'go4'): the fixed rule went for it on 4th-and-1 55% of the time and
+# almost never on 4th-and-2 to 5; real 2026 teams go 80-95% on 4th-and-1 from midfield in and 55-65% on 4th-and-3
+# between the 33 and 50. Table by distance x field position from quarters 1-3 of earlier weeks, shrunk to the
+# distance row's rate with 5 plays. The late-game trailing rule is kept on top.
+USE_GO4 = OPT.get('go4', False)
+TGB, YLB = np.array([1, 2, 3, 5, 10]), np.array([33, 40, 50, 60, 70])
+if USE_GO4:
+    _f4 = P[(P.down == 4) & P.play_type.isin(['pass', 'run', 'punt', 'field_goal']) & (P.qtr <= 3)].dropna(subset=['ydstogo', 'yardline_100'])
+    _ti = np.searchsorted(TGB, _f4.ydstogo.values, side='left'); _yi = np.searchsorted(YLB, _f4.yardline_100.values, side='left')
+    _go = _f4.play_type.isin(['pass', 'run']).values.astype(float)
+    GO = np.zeros((6, 6))
+    for a_ in range(6):
+        row = _go[_ti == a_]; rr = row.mean() if len(row) else 0.1
+        for b_ in range(6):
+            c = _go[(_ti == a_) & (_yi == b_)]; GO[a_, b_] = (c.sum() + 5 * rr) / (len(c) + 5)
 PNET = (pu.kick_distance.fillna(0) - pu.return_yards.fillna(0)).values; PFROM = pu.yardline_100.values
 # ---------- penalties (Dec 25: the sim had none; real teams get ~1.9 first downs a game from defensive penalties
 # and lose ~24 yards to offensive ones). Rates and yardage come from the same play-by-play.
@@ -117,6 +132,12 @@ for t in (AWAY, HOME):
 T2I = {AWAY: 0, HOME: 1}; OFF = np.zeros(N, int)  # 0 = PIT has the ball
 recv_first = rng.random(N) < 0.5  # who receives the opening kickoff
 OFF[:] = np.where(recv_first, 0, 1)
+# Dec 26 switch 'game_sd': one shared scoring-environment factor per simulated game (weather, officiating, pace of
+# play) on yards per play for both teams. v7.3's totals were too narrow: simulated total SD 11.8 against 14.5 real
+# spread around its own mean (13.3 around the market line) over 145 held-out games, so its over/under chances were
+# overconfident. Mean 1, so team means barely move.
+GAME_SD = OPT.get('game_sd', 0.0)
+GF = np.exp(rng.normal(0, GAME_SD, N) - GAME_SD ** 2 / 2) if GAME_SD > 0 else np.ones(N)
 yl = rng.choice(KO, N).astype(float); down = np.ones(N, int); togo = np.full(N, 10.0)
 clock = np.full(N, 3600.0); score = np.zeros((N, 2)); done = np.zeros(N, bool); half2 = np.zeros(N, bool)
 nP = {t: len(PL[t]['tn']) for t in (AWAY, HOME)}; nC = {t: len(PL[t]['cn']) for t in (AWAY, HOME)}
@@ -146,8 +167,12 @@ for it in range(400):
     # ---- 4th down decisions
     fourth = down[idx] == 4
     fg_range = yl[idx] <= FG_MAX
-    go = fourth & (((togo[idx] <= 1) & (yl[idx] <= 60) & (rng.random(len(idx)) < 0.55)) | ((togo[idx] <= 3) & (yl[idx] <= 40) & (yl[idx] > 33)) |
-                   (q4 & (diff < 0) & (late | (diff < -8))))
+    if USE_GO4:
+        pgo = GO[np.searchsorted(TGB, togo[idx], side='left'), np.searchsorted(YLB, yl[idx], side='left')]
+        go = fourth & ((rng.random(len(idx)) < pgo) | (q4 & (diff < 0) & (late | (diff < -8))))
+    else:
+        go = fourth & (((togo[idx] <= 1) & (yl[idx] <= 60) & (rng.random(len(idx)) < 0.55)) | ((togo[idx] <= 3) & (yl[idx] <= 40) & (yl[idx] > 33)) |
+                       (q4 & (diff < 0) & (late | (diff < -8))))
     kick_fg = fourth & ~go & fg_range
     punt = fourth & ~go & ~fg_range
     # end-of-half FG attempt
@@ -193,7 +218,7 @@ for it in range(400):
                 intc = rng.random(len(ti)) < m['intr']
                 cpr = np.clip(m['comp'] / (1 - m['intr']) * PL[t]['cr'][r], 0.05, 0.95)
                 comp = (~intc) & (rng.random(len(ti)) < cpr)
-                yds = rng.choice(TM[t]['compY'], len(ti)) * m['yc'] * PL[t]['yr'][r]
+                yds = rng.choice(TM[t]['compY'], len(ti)) * m['yc'] * PL[t]['yr'][r] * GF[j[pp[ti]]]
                 rows = j[pp[ti]]
                 np.add.at(S[t]['tgt'], (rows, r), 1); TS['att'][rows, side] += 1
                 g[ti] = np.where(comp, yds, 0); TS['int'][rows[intc], side] += 1; TS['cmp'][rows[comp], side] += 1
@@ -212,7 +237,7 @@ for it in range(400):
         rp = np.where(~ispass & mine & ~pen)[0]
         if len(rp):
             r = np.minimum(np.searchsorted(PL[t]['ccum'], rng.random(len(rp))), nC[t] - 1)
-            g = rng.choice(TM[t]['rushY'], len(rp)) * m['yr'] * PL[t]['yc'][r]
+            g = rng.choice(TM[t]['rushY'], len(rp)) * m['yr'] * PL[t]['yc'][r] * GF[j[rp]]
             fl = rng.random(len(rp)) < m['fum']; TS['fum'][j[rp][fl], side] += 1; tov[rp] = fl; gain[rp] = g; tsec[rp] = 38
             PL[t]['_rrows'], PL[t]['_rr'], PL[t]['_rpos'] = j[rp], r, rp
         else:

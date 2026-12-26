@@ -25,6 +25,13 @@ players against the share model.
 | **+ yardage sampled from plays not cut short by the goal line (kept) = v7.3** | **+0.4** | **11.24** | 9.41 | **0.610** | **0.759** |
 | v7.3 + pass rate -3 points (not kept: game lines worse, player volume better) | +1.7 | 11.33 | 9.43 | 0.615 | 0.774 |
 | v7.3 + penalties (not kept) | +1.9 | 11.33 | 9.37 | 0.612 | 0.776 |
+| v7.3 without player-factor normalisation (Dec 26; no detectable difference, not changed) | −1.1 | 11.09 | 9.39 | 0.609 | 0.742 |
+| v7.3 + 4th-down go rates from real 2026 decisions (Dec 26; punts 4.42 → 3.85 vs 3.74 real, game lines no better: not kept) | −0.7 | 11.28 | 9.45 | 0.614 | 0.755 |
+| v7.3 + shared per-game scoring factor, sd 0.08 (Dec 26; not kept) | — | — | — | 0.614 | 0.753 |
+| v7.3 + shared per-game scoring factor, sd 0.15 (Dec 26; over log loss −0.016, Holm p 0.07; anchored alt totals no better; not kept) | — | — | — | 0.615 | 0.743 |
+
+From Dec 26 every comparison is paired by game with a game-clustered interval (docs/EVALUATION.md); the numbers in
+the table are the plain averages, the decisions come from the paired tests in data/backtests/registry.csv.
 
 **The big one:** completion and run yardage were sampled from all plays, including red-zone plays already cut short
 by the goal line, and the sim then applied the goal-line cap again. Yards per completion ran 10.4 against 11.4 for
@@ -58,7 +65,28 @@ Total bias = actual minus simulated (positive = the sim scores too few points).
 Unconditional yardage sampling already over-states third-down conversions (runs on 3rd-and-short convert 79% in
 the sim vs 70% for real), so the first-down shortfall comes from early downs, not third downs.
 
+## Dec 26 findings (evaluation overhaul and BUF @ DEN post-mortem)
+- **Over/under:** v7.3's over/under chances at the market total did worse than a coin flip over 145 held-out games
+  (log loss 0.759 vs 0.693; calibration slope −0.32 [−0.88, +0.25]). Its disagreements with the market total carry no
+  information, so no total or spread leans are published from it. Its win chances are calibrated
+  (slope 0.96) but no better than the moneyline.
+- **Why its totals are overconfident:** the simulated total SD is 11.8 against 14.5 real spread around its own mean.
+  The two teams' simulated scores are slightly *negatively* correlated (−0.07); real scores around the market's team
+  totals are positively correlated (+0.13), because of a shared game environment. Meanwhile each team's own score
+  band is already a bit wide (88% of home scores inside the 80% band).
+  - A shared per-game factor fixes the total SD but widens team bands further, which is why it didn't pass.
+  - The fix needs positive score correlation without wider team distributions (e.g. a shared factor with smaller
+    team-level noise).
+- **Fourth downs:** real 2026 teams go 82–95% on 4th-and-1 from the opponent's 50 in, and 56–64% on 4th-and-3 between
+  the 33 and the 50. The old rule went 55% and almost never on 4th-and-2 to 5. Data-based go rates fix the punt
+  count, but game lines don't improve. They stay a switch (`go4`), to be retried with the correlation fix.
+- **BUF @ DEN:** no data or process errors. Both teams threw more, converted more and punted less than simulated,
+  in line with the known bias.
+
 ## Next steps (in order)
+0. Score correlation: make the two teams' scores positively correlated (shared environment) while keeping each
+   team's band at 80% coverage; then retry `go4` and `game_sd` together. Judge on paired, clustered alt-total and
+   over log loss.
 1. Done Dec 25: per-play diagnostics (found the double goal-line cap). Still open: pass attempts 35.5 vs 32.1 a
    team-game and punts 4.4 vs 3.7; fix the pass-rate model so volume is right without losing game-line accuracy.
 2. Down-and-distance aware outcomes (pass/run yardage conditional on down and distance, league shapes scaled by
@@ -67,4 +95,5 @@ the sim vs 70% for real), so the first-down shortfall comes from early downs, no
 4. Team-strength shrinkage and per-game form noise, tuned on margin MAE and win log loss.
 5. Feed the share model's player distributions into the game sim so box scores, props and correlations come from
    one engine.
-6. Post-game grading of every report (BUF @ DEN Dec 25, WAS @ MIN Dec 26) with percentile checks.
+6. Post-game grading of every report: `scripts/postmortem_nfl.py` (BUF @ DEN done Dec 26:
+   docs/reports/2026-12-26_BUF-DEN_postmortem.md; WAS @ MIN due Dec 27).

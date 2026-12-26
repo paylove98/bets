@@ -1,0 +1,2929 @@
+{
+ "game": "BUF@DEN",
+ "date": "2026-12-25",
+ "final": [
+  24.0,
+  20.0
+ ],
+ "team": [
+  {
+   "stat": "BUF points",
+   "actual": 24.0,
+   "market_mean": 27.75000144583765,
+   "model_mean": 25.19575,
+   "market_pct": 35.4414193910466,
+   "model_pct": 46.467499999999994
+  },
+  {
+   "stat": "DEN points",
+   "actual": 20.0,
+   "market_mean": 24.75000053528352,
+   "model_mean": 20.71,
+   "market_pct": 29.83088990962588,
+   "model_pct": 47.402499999999996
+  },
+  {
+   "stat": "Total points",
+   "actual": 44.0,
+   "market_mean": 52.50000198112117,
+   "model_mean": 45.90575,
+   "market_pct": 25.31339678750323,
+   "model_pct": 44.815
+  },
+  {
+   "stat": "DEN margin",
+   "actual": -4.0,
+   "market_mean": -3.0000009105541294,
+   "model_mean": -4.48575,
+   "market_pct": 46.89903535341306,
+   "model_pct": 51.91500000000001
+  },
+  {
+   "stat": "BUF Pass attempts (throws)",
+   "actual": 39.0,
+   "market_mean": 32.82237533381047,
+   "model_mean": 32.260650000000005,
+   "market_pct": 83.72278580196677,
+   "model_pct": 85.89000000000001
+  },
+  {
+   "stat": "BUF Completions",
+   "actual": 26.0,
+   "market_mean": 20.375400248486024,
+   "model_mean": 19.865700000000004,
+   "market_pct": 90.65752322585,
+   "model_pct": 92.69500000000002
+  },
+  {
+   "stat": "BUF Passing yards (gross)",
+   "actual": 291.0,
+   "market_mean": 257.9947391848207,
+   "model_mean": 245.4811369520525,
+   "market_pct": 70.93877648464726,
+   "model_pct": 78.11250000000001
+  },
+  {
+   "stat": "BUF Passing TDs",
+   "actual": 3.0,
+   "market_mean": 2.0745392192482535,
+   "model_mean": 1.7984500000000003,
+   "market_pct": 77.66373932475837,
+   "model_pct": 84.23500000000001
+  },
+  {
+   "stat": "BUF Interceptions",
+   "actual": 0.0,
+   "market_mean": 0.9386436283345077,
+   "model_mean": 0.8895500000000001,
+   "market_pct": 19.90899474285785,
+   "model_pct": 20.915
+  },
+  {
+   "stat": "BUF Sacks",
+   "actual": 4.0,
+   "market_mean": 2.3912065425273994,
+   "model_mean": 2.4396500000000003,
+   "market_pct": 83.7592130786487,
+   "model_pct": 83.13750000000002
+  },
+  {
+   "stat": "BUF Scrambles",
+   "actual": 3.0,
+   "market_mean": 2.538028458357898,
+   "model_mean": 2.5094,
+   "market_pct": 64.26101302960842,
+   "model_pct": 64.88499999999999
+  },
+  {
+   "stat": "BUF Team rushing yards",
+   "actual": 82.0,
+   "market_mean": 144.8786128473291,
+   "model_mean": 145.42738534052555,
+   "market_pct": 8.666526065504412,
+   "model_pct": 8.219999999999999
+  },
+  {
+   "stat": "BUF Punts",
+   "actual": 1.0,
+   "market_mean": 4.070908944357338,
+   "model_mean": 4.37125,
+   "market_pct": 3.077634275942637,
+   "model_pct": 2.305
+  },
+  {
+   "stat": "BUF FG made",
+   "actual": 1.0,
+   "market_mean": 1.783297526379075,
+   "model_mean": 1.8267000000000002,
+   "market_pct": 29.923101176054935,
+   "model_pct": 29.080000000000002
+  },
+  {
+   "stat": "BUF Fumbles lost",
+   "actual": 1.0,
+   "market_mean": 0.30916157520492515,
+   "model_mean": 0.30875,
+   "market_pct": 84.71832672560312,
+   "model_pct": 84.735
+  },
+  {
+   "stat": "BUF Touchdowns",
+   "actual": 3.0,
+   "market_mean": 3.213190268688414,
+   "model_mean": 2.8293000000000004,
+   "market_pct": 45.01230437848312,
+   "model_pct": 56.28500000000001
+  },
+  {
+   "stat": "BUF First downs",
+   "actual": 22.0,
+   "market_mean": 17.08388492307283,
+   "model_mean": 16.97455,
+   "market_pct": 92.15702466719794,
+   "model_pct": 92.42750000000002
+  },
+  {
+   "stat": "DEN Pass attempts (throws)",
+   "actual": 46.0,
+   "market_mean": 40.93157765290243,
+   "model_mean": 40.552350000000004,
+   "market_pct": 76.98808618027033,
+   "model_pct": 78.83750000000003
+  },
+  {
+   "stat": "DEN Completions",
+   "actual": 28.0,
+   "market_mean": 25.52398444616805,
+   "model_mean": 24.8472,
+   "market_pct": 70.43751522670351,
+   "model_pct": 75.22250000000001
+  },
+  {
+   "stat": "DEN Passing yards (gross)",
+   "actual": 311.0,
+   "market_mean": 282.37839897240264,
+   "model_mean": 266.08073127703153,
+   "market_pct": 69.1971572216711,
+   "model_pct": 77.93750000000001
+  },
+  {
+   "stat": "DEN Passing TDs",
+   "actual": 1.0,
+   "market_mean": 2.114639514578732,
+   "model_mean": 1.6982000000000002,
+   "market_pct": 18.757403937516543,
+   "model_pct": 28.795000000000005
+  },
+  {
+   "stat": "DEN Interceptions",
+   "actual": 0.0,
+   "market_mean": 0.7087388955439116,
+   "model_mean": 0.7273000000000001,
+   "market_pct": 24.78574306673532,
+   "model_pct": 24.325000000000003
+  },
+  {
+   "stat": "DEN Sacks",
+   "actual": 0.0,
+   "market_mean": 1.9877493909216233,
+   "model_mean": 2.0932500000000003,
+   "market_pct": 6.780739752836487,
+   "model_pct": 6.1675
+  },
+  {
+   "stat": "DEN Scrambles",
+   "actual": 0.0,
+   "market_mean": 1.4384244658754772,
+   "model_mean": 1.4240500000000003,
+   "market_pct": 11.839910761684058,
+   "model_pct": 11.9725
+  },
+  {
+   "stat": "DEN Team rushing yards",
+   "actual": 66.0,
+   "market_mean": 85.69154411862822,
+   "model_mean": 82.71439077289658,
+   "market_pct": 30.012544320531376,
+   "model_pct": 32.824999999999996
+  },
+  {
+   "stat": "DEN Punts",
+   "actual": 3.0,
+   "market_mean": 4.466201415617097,
+   "model_mean": 4.822100000000001,
+   "market_pct": 20.46479343516171,
+   "model_pct": 15.425
+  },
+  {
+   "stat": "DEN FG made",
+   "actual": 4.0,
+   "market_mean": 1.838689294194964,
+   "model_mean": 1.7663000000000002,
+   "market_pct": 93.2899936670334,
+   "model_pct": 94.05250000000002
+  },
+  {
+   "stat": "DEN Fumbles lost",
+   "actual": 2.0,
+   "market_mean": 0.290677030848593,
+   "model_mean": 0.3067,
+   "market_pct": 98.1361180826477,
+   "model_pct": 97.95250000000001
+  },
+  {
+   "stat": "DEN Touchdowns",
+   "actual": 1.0,
+   "market_mean": 2.7529783346926373,
+   "model_mean": 2.2081,
+   "market_pct": 8.830204111723612,
+   "model_pct": 17.1125
+  },
+  {
+   "stat": "DEN First downs",
+   "actual": 21.0,
+   "market_mean": 16.568468711551034,
+   "model_mean": 15.984950000000001,
+   "market_pct": 89.1563298317528,
+   "model_pct": 91.83500000000001
+  }
+ ],
+ "players": [
+  {
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "stat": "tgt",
+   "actual": 8.0,
+   "played": true,
+   "market_mean": 4.770763781496824,
+   "model_mean": 4.6905,
+   "market_pct": 91.8272831419118,
+   "model_pct": 92.31500000000003
+  },
+  {
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "stat": "rec",
+   "actual": 7.0,
+   "played": true,
+   "market_mean": 3.075279194988512,
+   "model_mean": 3.0047,
+   "market_pct": 97.78043750748662,
+   "model_pct": 97.96500000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "stat": "ryd",
+   "actual": 51.0,
+   "played": true,
+   "market_mean": 39.62018057425385,
+   "model_mean": 37.860274415775,
+   "market_pct": 69.89834869639274,
+   "model_pct": 71.9625
+  },
+  {
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "stat": "rtd",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.3256817781289475,
+   "model_mean": 0.28235,
+   "market_pct": 83.87935377599506,
+   "model_pct": 85.98500000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "stat": "tgt",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 2.183601506237586,
+   "model_mean": 2.1559000000000004,
+   "market_pct": 5.6568181402112785,
+   "model_pct": 5.87
+  },
+  {
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 1.281623973112867,
+   "model_mean": 1.26295,
+   "market_pct": 13.662075071271287,
+   "model_pct": 13.98
+  },
+  {
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 13.333529356813008,
+   "model_mean": 12.954271698078333,
+   "market_pct": 14.19802582710863,
+   "model_pct": 14.5475
+  },
+  {
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.09434817637104684,
+   "model_mean": 0.08549999999999999,
+   "market_pct": 45.46717795757202,
+   "model_pct": 45.87000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "tgt",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 7.073569926711467,
+   "model_mean": 6.9614,
+   "market_pct": 12.47709593862155,
+   "model_pct": 13.142500000000002
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "rec",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 4.32742131144521,
+   "model_mean": 4.2121,
+   "market_pct": 27.78994581491992,
+   "model_pct": 29.555000000000003
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "ryd",
+   "actual": 70.0,
+   "played": true,
+   "market_mean": 58.542910141709356,
+   "model_mean": 55.658675536573526,
+   "market_pct": 66.59707854985862,
+   "model_pct": 69.67000000000002
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "rtd",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.48989675239936575,
+   "model_mean": 0.4192,
+   "market_pct": 75.91988302103506,
+   "model_pct": 79.32000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Jackson Hawes",
+   "stat": "tgt",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.9698214720345697,
+   "model_mean": 0.9535,
+   "market_pct": 19.1462451895895,
+   "model_pct": 19.4075
+  },
+  {
+   "team": "BUF",
+   "player": "Jackson Hawes",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.526982493495147,
+   "model_mean": 0.5133000000000001,
+   "market_pct": 29.59667764355971,
+   "model_pct": 29.93
+  },
+  {
+   "team": "BUF",
+   "player": "Jackson Hawes",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 6.487873249044088,
+   "model_mean": 6.162976664573198,
+   "market_pct": 30.089607954605345,
+   "model_pct": 30.435000000000006
+  },
+  {
+   "team": "BUF",
+   "player": "Jackson Hawes",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.052854506796035525,
+   "model_mean": 0.04530000000000001,
+   "market_pct": 47.425140067902646,
+   "model_pct": 47.79000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "tgt",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 1.739616840228359,
+   "model_mean": 1.7106000000000003,
+   "market_pct": 93.27633883030857,
+   "model_pct": 93.60500000000003
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "rec",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 1.0960391661899878,
+   "model_mean": 1.0739,
+   "market_pct": 98.47251634339649,
+   "model_pct": 98.58000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "ryd",
+   "actual": 40.0,
+   "played": true,
+   "market_mean": 11.5344886011497,
+   "model_mean": 11.064760240469834,
+   "market_pct": 93.97649609495488,
+   "model_pct": 94.59250000000003
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.08748925868278928,
+   "model_mean": 0.0768,
+   "market_pct": 45.746459147524156,
+   "model_pct": 46.25750000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "stat": "tgt",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 4.258029200659767,
+   "model_mean": 4.1972000000000005,
+   "market_pct": 48.311276301358134,
+   "model_pct": 49.4975
+  },
+  {
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "stat": "rec",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 2.394894539947704,
+   "model_mean": 2.33795,
+   "market_pct": 19.36022999250074,
+   "model_pct": 20.4175
+  },
+  {
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "stat": "ryd",
+   "actual": 12.0,
+   "played": true,
+   "market_mean": 29.993700637475264,
+   "model_mean": 28.617766603854243,
+   "market_pct": 27.667545393779953,
+   "model_pct": 29.287500000000005
+  },
+  {
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.23829694206617996,
+   "model_mean": 0.2048,
+   "market_pct": 39.19000020340395,
+   "model_pct": 40.562500000000014
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "tgt",
+   "actual": 10.0,
+   "played": true,
+   "market_mean": 6.540955334274521,
+   "model_mean": 6.4003000000000005,
+   "market_pct": 90.06923006274152,
+   "model_pct": 90.95750000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "rec",
+   "actual": 7.0,
+   "played": true,
+   "market_mean": 4.299089910165359,
+   "model_mean": 4.1659500000000005,
+   "market_pct": 89.5380568002741,
+   "model_pct": 90.92750000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "ryd",
+   "actual": 103.0,
+   "played": true,
+   "market_mean": 58.43999881689092,
+   "model_mean": 55.03605085841322,
+   "market_pct": 88.34555068109638,
+   "model_pct": 90.41500000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "rtd",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.47500083375533086,
+   "model_mean": 0.41515,
+   "market_pct": 76.64981465455146,
+   "model_pct": 79.5125
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "tgt",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.5482753682993391,
+   "model_mean": 0.5384,
+   "market_pct": 73.59698879244073,
+   "model_pct": 74.0425
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.32114803919812657,
+   "model_mean": 0.31175,
+   "market_pct": 36.18360030181801,
+   "model_pct": 36.50750000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 4.077684390398901,
+   "model_mean": 3.8506043776626173,
+   "market_pct": 36.532709406168564,
+   "model_pct": 36.865
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.03430613111068323,
+   "model_mean": 0.029650000000000003,
+   "market_pct": 48.301893116182896,
+   "model_pct": 48.530000000000015
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "tgt",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 1.0628462255853262,
+   "model_mean": 1.04945,
+   "market_pct": 17.1569651551362,
+   "model_pct": 17.435000000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.5589210368994932,
+   "model_mean": 0.5456500000000001,
+   "market_pct": 28.44522859558888,
+   "model_pct": 28.785
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 7.087564137149895,
+   "model_mean": 6.780944069868387,
+   "market_pct": 28.89962723023003,
+   "model_pct": 29.259999999999998
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.05671369203193642,
+   "model_mean": 0.04995,
+   "market_pct": 47.252517639501704,
+   "model_pct": 47.57000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "tgt",
+   "actual": 5.0,
+   "played": true,
+   "market_mean": 2.5487131374735834,
+   "model_mean": 2.5051500000000004,
+   "market_pct": 92.02324440977503,
+   "model_pct": 92.46750000000003
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "rec",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 1.8708820311906236,
+   "model_mean": 1.8375000000000001,
+   "market_pct": 92.26911449332962,
+   "model_pct": 92.67000000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "ryd",
+   "actual": 15.0,
+   "played": true,
+   "market_mean": 21.092083839051117,
+   "model_mean": 20.225970142011462,
+   "market_pct": 48.80627160774893,
+   "model_pct": 50.37250000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.15709249325073676,
+   "model_mean": 0.13505,
+   "market_pct": 42.73354672816365,
+   "model_pct": 43.6525
+  },
+  {
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "stat": "tgt",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 1.1261825408091273,
+   "model_mean": 1.0982500000000002,
+   "market_pct": 50.84239319396511,
+   "model_pct": 51.82
+  },
+  {
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.6231185518529929,
+   "model_mean": 0.59995,
+   "market_pct": 26.75644351932559,
+   "model_pct": 27.390000000000004
+  },
+  {
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 7.784725440884517,
+   "model_mean": 7.268842344772693,
+   "market_pct": 27.239068285441743,
+   "model_pct": 27.917500000000008
+  },
+  {
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.06285865465520123,
+   "model_mean": 0.054700000000000006,
+   "market_pct": 46.926166540392614,
+   "model_pct": 47.320000000000014
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "car",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.4893000253123144,
+   "model_mean": 0.5021,
+   "market_pct": 30.742833733839113,
+   "model_pct": 30.362500000000004
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 2.156684594975531,
+   "model_mean": 2.1835530324261647,
+   "market_pct": 33.34200313245416,
+   "model_pct": 33.0575
+  },
+  {
+   "team": "BUF",
+   "player": "DJ Moore",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.01624606558958919,
+   "model_mean": 0.01465,
+   "market_pct": 49.19413923442277,
+   "model_pct": 49.27000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "car",
+   "actual": 16.0,
+   "played": true,
+   "market_mean": 19.110687570073598,
+   "model_mean": 19.6976,
+   "market_pct": 29.42108803273726,
+   "model_pct": 25.630000000000003
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "uyd",
+   "actual": 56.0,
+   "played": true,
+   "market_mean": 93.47000208445458,
+   "model_mean": 94.22701717450681,
+   "market_pct": 17.27182039064542,
+   "model_pct": 16.202499999999997
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.7627209534573092,
+   "model_mean": 0.69125,
+   "market_pct": 23.15885409799158,
+   "model_pct": 24.9375
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "car",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.8020065594590315,
+   "model_mean": 0.8287500000000001,
+   "market_pct": 22.631650321012103,
+   "model_pct": 22.075000000000003
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 3.813983487970382,
+   "model_mean": 3.835377059541109,
+   "market_pct": 26.065444485998835,
+   "model_pct": 25.587500000000002
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.02973062080972149,
+   "model_mean": 0.027250000000000003,
+   "market_pct": 48.5356402807249,
+   "model_pct": 48.657500000000006
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "car",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 1.637611503985482,
+   "model_mean": 1.6933500000000001,
+   "market_pct": 35.7564840447652,
+   "model_pct": 34.4025
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "uyd",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 6.936897275789599,
+   "model_mean": 7.018622196431599,
+   "market_pct": 41.46253715855773,
+   "model_pct": 40.46750000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Ray Davis",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.05599862415214179,
+   "model_mean": 0.050300000000000004,
+   "market_pct": 47.267613047828206,
+   "model_pct": 47.54500000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "car",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.3390349760541093,
+   "model_mean": 0.34695,
+   "market_pct": 35.70230947323938,
+   "model_pct": 35.41000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 1.5432704132991109,
+   "model_mean": 1.5524778260881456,
+   "market_pct": 37.636071329492374,
+   "model_pct": 37.505
+  },
+  {
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.011911053614584874,
+   "model_mean": 0.010500000000000002,
+   "market_pct": 49.4091696676191,
+   "model_pct": 49.48000000000001
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "car",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.8935976518916986,
+   "model_mean": 0.9184000000000001,
+   "market_pct": 59.55566890608974,
+   "model_pct": 58.572500000000005
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "uyd",
+   "actual": -2.0,
+   "played": true,
+   "market_mean": 3.757802599500538,
+   "model_mean": 3.803502218158222,
+   "market_pct": 0.8547677141138337,
+   "model_pct": 0.8425
+  },
+  {
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.027962462839033912,
+   "model_mean": 0.02595,
+   "market_pct": 48.61489189286565,
+   "model_pct": 48.717500000000015
+  },
+  {
+   "team": "BUF",
+   "player": "Josh Allen",
+   "stat": "car",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 5.247649166870252,
+   "model_mean": 5.3009,
+   "market_pct": 31.2583927278384,
+   "model_pct": 30.410000000000004
+  },
+  {
+   "team": "BUF",
+   "player": "Josh Allen",
+   "stat": "uyd",
+   "actual": 25.0,
+   "played": true,
+   "market_mean": 33.199972391339344,
+   "model_mean": 32.8068358333735,
+   "market_pct": 39.68729530857485,
+   "model_pct": 40.0375
+  },
+  {
+   "team": "BUF",
+   "player": "Josh Allen",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.10151651938022767,
+   "model_mean": 0.095,
+   "market_pct": 45.16670492030166,
+   "model_pct": 45.45000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "tgt",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.37563625896616326,
+   "model_mean": 0.37185,
+   "market_pct": 34.43800543416265,
+   "model_pct": 34.50000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.22174240773711945,
+   "model_mean": 0.2151,
+   "market_pct": 40.16273578289318,
+   "model_pct": 40.345000000000006
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 2.3900796333910432,
+   "model_mean": 2.212001288764778,
+   "market_pct": 40.34734143699233,
+   "model_pct": 40.54750000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.017704574303536356,
+   "model_mean": 0.014,
+   "market_pct": 49.117868459563034,
+   "model_pct": 49.302500000000016
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "stat": "tgt",
+   "actual": 2.0,
+   "played": true,
+   "market_mean": 2.449242450342606,
+   "model_mean": 2.4178,
+   "market_pct": 42.77738300638101,
+   "model_pct": 43.45250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 1.5406021520586048,
+   "model_mean": 1.49815,
+   "market_pct": 10.754432298168881,
+   "model_pct": 11.1325
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 16.515997720542273,
+   "model_mean": 15.620481349052021,
+   "market_pct": 11.213672919906502,
+   "model_pct": 11.642500000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.11775512919961628,
+   "model_mean": 0.0949,
+   "market_pct": 44.465792052266714,
+   "model_pct": 45.477500000000006
+  },
+  {
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "stat": "tgt",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 4.820192041383709,
+   "model_mean": 4.808300000000001,
+   "market_pct": 38.52655083064992,
+   "model_pct": 38.775000000000006
+  },
+  {
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "stat": "rec",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 2.3343654488323446,
+   "model_mean": 2.2645000000000004,
+   "market_pct": 20.787576325008917,
+   "model_pct": 22.115000000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "stat": "ryd",
+   "actual": 8.0,
+   "played": true,
+   "market_mean": 25.57374235247679,
+   "model_mean": 24.09689072559384,
+   "market_pct": 23.679032382161274,
+   "model_pct": 25.427500000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.191468046886676,
+   "model_mean": 0.15295,
+   "market_pct": 41.12476145895011,
+   "model_pct": 42.80250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Evan Engram",
+   "stat": "tgt",
+   "actual": 4.0,
+   "played": true,
+   "market_mean": 3.27880094748098,
+   "model_mean": 3.2433000000000005,
+   "market_pct": 67.73473985737711,
+   "model_pct": 68.4025
+  },
+  {
+   "team": "DEN",
+   "player": "Evan Engram",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 1.8361703387397204,
+   "model_mean": 1.7821500000000003,
+   "market_pct": 7.873171180925265,
+   "model_pct": 8.387500000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Evan Engram",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 21.12806196917859,
+   "model_mean": 19.865908011304263,
+   "market_pct": 8.338888529143329,
+   "model_pct": 8.88
+  },
+  {
+   "team": "DEN",
+   "player": "Evan Engram",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.1595687552019867,
+   "model_mean": 0.12945,
+   "market_pct": 42.50448833523515,
+   "model_pct": 43.86250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "tgt",
+   "actual": 8.0,
+   "played": true,
+   "market_mean": 6.657261579749068,
+   "model_mean": 6.588050000000001,
+   "market_pct": 71.04507893010897,
+   "model_pct": 72.06
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "rec",
+   "actual": 5.0,
+   "played": true,
+   "market_mean": 3.8002867465474757,
+   "model_mean": 3.6793,
+   "market_pct": 74.40242283514816,
+   "model_pct": 76.48750000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "ryd",
+   "actual": 49.0,
+   "played": true,
+   "market_mean": 43.5444767246031,
+   "model_mean": 40.946136472520905,
+   "market_pct": 63.76520078249476,
+   "model_pct": 67.0925
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.3364992216041117,
+   "model_mean": 0.26480000000000004,
+   "market_pct": 35.36288773304086,
+   "model_pct": 38.097500000000004
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "tgt",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 4.0422444711793695,
+   "model_mean": 4.030950000000001,
+   "market_pct": 33.501111359257415,
+   "model_pct": 33.487500000000004
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "rec",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 2.862073880912239,
+   "model_mean": 2.8266500000000003,
+   "market_pct": 56.38490330655031,
+   "model_pct": 57.16000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "ryd",
+   "actual": 22.0,
+   "played": true,
+   "market_mean": 26.525530034156954,
+   "model_mean": 25.47636669422427,
+   "market_pct": 49.08180135513319,
+   "model_pct": 50.99500000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.18724533810031108,
+   "model_mean": 0.14815,
+   "market_pct": 41.428187012581695,
+   "model_pct": 43.09
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "tgt",
+   "actual": 2.0,
+   "played": true,
+   "market_mean": 1.5013624993413386,
+   "model_mean": 1.4895,
+   "market_pct": 68.21814960502932,
+   "model_pct": 68.59250000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "rec",
+   "actual": 2.0,
+   "played": true,
+   "market_mean": 0.8982389204723267,
+   "model_mean": 0.8730500000000001,
+   "market_pct": 85.3791070201461,
+   "model_pct": 86.06000000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "ryd",
+   "actual": 15.0,
+   "played": true,
+   "market_mean": 10.448344290881469,
+   "model_mean": 9.778183900162713,
+   "market_pct": 73.49366219166632,
+   "model_pct": 75.15250000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.07874766060086225,
+   "model_mean": 0.0642,
+   "market_pct": 46.167383715493195,
+   "model_pct": 46.86000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "stat": "tgt",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 1.7151286492551905,
+   "model_mean": 1.709,
+   "market_pct": 8.909378512140952,
+   "model_pct": 8.945
+  },
+  {
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "stat": "rec",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 1.0409480065300163,
+   "model_mean": 1.0227,
+   "market_pct": 17.419560786177392,
+   "model_pct": 17.765
+  },
+  {
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "stat": "ryd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 10.201290841185795,
+   "model_mean": 9.723934724966512,
+   "market_pct": 17.971340654457745,
+   "model_pct": 18.3175
+  },
+  {
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": false,
+   "market_mean": 0.07262007068537894,
+   "model_mean": 0.056600000000000004,
+   "market_pct": 46.478228383891526,
+   "model_pct": 47.22750000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "stat": "tgt",
+   "actual": 11.0,
+   "played": true,
+   "market_mean": 7.049339594464696,
+   "model_mean": 6.929250000000001,
+   "market_pct": 92.25688949353986,
+   "model_pct": 92.92750000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "stat": "rec",
+   "actual": 10.0,
+   "played": true,
+   "market_mean": 4.713217581487083,
+   "model_mean": 4.5379000000000005,
+   "market_pct": 98.54940890182858,
+   "model_pct": 98.81750000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "stat": "ryd",
+   "actual": 131.0,
+   "played": true,
+   "market_mean": 61.539624342756866,
+   "model_mean": 56.931873451194456,
+   "market_pct": 95.815567333887,
+   "model_pct": 97.04250000000002
+  },
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "stat": "rtd",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.48587011544771264,
+   "model_mean": 0.3909,
+   "market_pct": 76.13593776569797,
+   "model_pct": 80.70000000000002
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "tgt",
+   "actual": 6.0,
+   "played": true,
+   "market_mean": 6.065941515079737,
+   "model_mean": 6.017250000000001,
+   "market_pct": 51.426819559852774,
+   "model_pct": 52.2475
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "rec",
+   "actual": 5.0,
+   "played": true,
+   "market_mean": 4.573814549650057,
+   "model_mean": 4.5005500000000005,
+   "market_pct": 60.52689226459671,
+   "model_pct": 61.8675
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "ryd",
+   "actual": 49.0,
+   "played": true,
+   "market_mean": 44.47972572518937,
+   "model_mean": 42.78346432785615,
+   "market_pct": 61.9178839129216,
+   "model_pct": 64.3475
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.3184685430700204,
+   "model_mean": 0.2615,
+   "market_pct": 35.86010195837977,
+   "model_pct": 38.17500000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "stat": "tgt",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 2.9764276456595704,
+   "model_mean": 2.9471000000000003,
+   "market_pct": 54.105357418115496,
+   "model_pct": 54.754999999999995
+  },
+  {
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "stat": "rec",
+   "actual": 2.0,
+   "played": true,
+   "market_mean": 1.7025244132010657,
+   "model_mean": 1.6471500000000003,
+   "market_pct": 62.46373805056109,
+   "model_pct": 64.06
+  },
+  {
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "stat": "ryd",
+   "actual": 37.0,
+   "played": true,
+   "market_mean": 20.031525338040417,
+   "model_mean": 18.645490331391652,
+   "market_pct": 82.15321375309287,
+   "model_pct": 84.20250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "stat": "rtd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.14869205947851943,
+   "model_mean": 0.12075000000000002,
+   "market_pct": 42.975163354630396,
+   "model_pct": 44.24250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "car",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 0.5592881818747812,
+   "model_mean": 0.5524,
+   "market_pct": 73.23131856658846,
+   "model_pct": 73.52250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "uyd",
+   "actual": 3.0,
+   "played": true,
+   "market_mean": 2.0658700588425782,
+   "model_mean": 2.0048931173207456,
+   "market_pct": 75.72508264138311,
+   "model_pct": 76.14750000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Adam Prentice",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.015060107420556638,
+   "model_mean": 0.012150000000000001,
+   "market_pct": 49.24699462897217,
+   "model_pct": 49.39250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "car",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.36703857940633755,
+   "model_mean": 0.36000000000000004,
+   "market_pct": 34.72389624916063,
+   "model_pct": 34.9525
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 1.3797768177861174,
+   "model_mean": 1.3104669988215258,
+   "market_pct": 37.85185526925365,
+   "model_pct": 38.197500000000005
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.009204054173798711,
+   "model_mean": 0.007600000000000001,
+   "market_pct": 49.539797291310066,
+   "model_pct": 49.62000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "car",
+   "actual": 10.0,
+   "played": true,
+   "market_mean": 12.052018183260689,
+   "model_mean": 11.89315,
+   "market_pct": 33.95607404010792,
+   "model_pct": 35.2775
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "uyd",
+   "actual": 30.0,
+   "played": true,
+   "market_mean": 44.670216483936784,
+   "model_mean": 43.16319099983001,
+   "market_pct": 27.926810379517207,
+   "model_pct": 30.040000000000006
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.34362747708895647,
+   "model_mean": 0.27115,
+   "market_pct": 35.52996626075251,
+   "model_pct": 38.142500000000005
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "car",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.7132215862570941,
+   "model_mean": 0.7050000000000001,
+   "market_pct": 25.07759896633769,
+   "model_pct": 25.227499999999996
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 2.588362407457386,
+   "model_mean": 2.503984473765241,
+   "market_pct": 29.332444130179418,
+   "model_pct": 29.742500000000007
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.01785998043287137,
+   "model_mean": 0.014950000000000001,
+   "market_pct": 49.10700097835644,
+   "model_pct": 49.25250000000001
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "car",
+   "actual": 8.0,
+   "played": true,
+   "market_mean": 3.4602647822156527,
+   "model_mean": 3.4246499999999997,
+   "market_pct": 97.73219576932244,
+   "model_pct": 97.82250000000002
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "uyd",
+   "actual": 33.0,
+   "played": true,
+   "market_mean": 12.606652294975627,
+   "model_mean": 12.221469506489175,
+   "market_pct": 95.15902293875722,
+   "model_pct": 95.6175
+  },
+  {
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.09319556094404503,
+   "model_mean": 0.07535,
+   "market_pct": 45.50765230424917,
+   "model_pct": 46.34750000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Tyler Badie",
+   "stat": "car",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 1.5445666715451671,
+   "model_mean": 1.5353,
+   "market_pct": 11.073117473327777,
+   "model_pct": 11.100000000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Tyler Badie",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 5.674289781754075,
+   "model_mean": 5.501066900171283,
+   "market_pct": 16.79824120968116,
+   "model_pct": 17.192500000000003
+  },
+  {
+   "team": "DEN",
+   "player": "Tyler Badie",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.04182023595135179,
+   "model_mean": 0.03425,
+   "market_pct": 47.930535655200515,
+   "model_pct": 48.30500000000001
+  },
+  {
+   "team": "DEN",
+   "player": "Bo Nix",
+   "stat": "car",
+   "actual": 1.0,
+   "played": true,
+   "market_mean": 3.119305753465194,
+   "model_mean": 3.0871000000000004,
+   "market_pct": 11.345488738670234,
+   "model_pct": 11.6875
+  },
+  {
+   "team": "DEN",
+   "player": "Bo Nix",
+   "stat": "uyd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 16.706376273875648,
+   "model_mean": 16.009318776498606,
+   "market_pct": 3.9000906425826973,
+   "model_pct": 4.0825
+  },
+  {
+   "team": "DEN",
+   "player": "Bo Nix",
+   "stat": "utd",
+   "actual": 0.0,
+   "played": true,
+   "market_mean": 0.03802397236433,
+   "model_mean": 0.03075,
+   "market_pct": 48.12355264174128,
+   "model_pct": 48.47750000000001
+  }
+ ],
+ "props": [
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing yards",
+   "line": 255.5,
+   "p_over": 0.5024220543550907,
+   "actual": 291.0,
+   "over": 1,
+   "logloss": 0.6883147667918547
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Completions",
+   "line": 20.5,
+   "p_over": 0.46920044411948947,
+   "actual": 26.0,
+   "over": 1,
+   "logloss": 0.7567252156570381
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Pass attempts",
+   "line": 32.5,
+   "p_over": 0.4984252868611986,
+   "actual": 39.0,
+   "over": 1,
+   "logloss": 0.6963015767180787
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing TDs",
+   "line": 1.5,
+   "p_over": 0.6760907087828807,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 0.3914280273510596
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing TDs",
+   "line": 2.5,
+   "p_over": 0.33936894069717,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 1.080667442752642
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Interceptions",
+   "line": 0.5,
+   "p_over": 0.601820105142843,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.9208513786890955
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Rushing yards",
+   "line": 29.5,
+   "p_over": 0.4995413989528438,
+   "actual": 25.0,
+   "over": 0,
+   "logloss": 0.6922303988384488
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Rush attempts",
+   "line": 5.5,
+   "p_over": 0.42947172424680996,
+   "actual": 4.0,
+   "over": 0,
+   "logloss": 0.5611925478000838
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "James Cook",
+   "market": "Rushing yards",
+   "line": 88.5,
+   "p_over": 0.5038639788340147,
+   "actual": 56.0,
+   "over": 0,
+   "logloss": 0.7009051536313443
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "James Cook",
+   "market": "Rush attempts",
+   "line": 18.5,
+   "p_over": 0.5293984318279221,
+   "actual": 16.0,
+   "over": 0,
+   "logloss": 0.7537434704120686
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.4365836316983793,
+   "actual": 3.0,
+   "over": 0,
+   "logloss": 0.5737363712433553
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "market": "Receiving yards",
+   "line": 53.5,
+   "p_over": 0.5010906426373629,
+   "actual": 70.0,
+   "over": 1,
+   "logloss": 0.6909682708340718
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.42421847580718003,
+   "actual": 7.0,
+   "over": 1,
+   "logloss": 0.8575066833276519
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "market": "Receiving yards",
+   "line": 53.5,
+   "p_over": 0.49698558918074953,
+   "actual": 103.0,
+   "over": 1,
+   "logloss": 0.6991942489180631
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.6005890124185842,
+   "actual": 7.0,
+   "over": 1,
+   "logloss": 0.5098444179416023
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "market": "Receiving yards",
+   "line": 34.5,
+   "p_over": 0.5003575254154256,
+   "actual": 51.0,
+   "over": 1,
+   "logloss": 0.6924323852561369
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.4273104422659946,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.5574114931447398
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "market": "Receiving yards",
+   "line": 24.5,
+   "p_over": 0.4951128321626615,
+   "actual": 12.0,
+   "over": 0,
+   "logloss": 0.683420304696056
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing yards",
+   "line": 280.5,
+   "p_over": 0.4996856809407664,
+   "actual": 311.0,
+   "over": 1,
+   "logloss": 0.6937760163542033
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Completions",
+   "line": 25.5,
+   "p_over": 0.4898333754209337,
+   "actual": 28.0,
+   "over": 1,
+   "logloss": 0.7136899958689912
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Pass attempts",
+   "line": 40.5,
+   "p_over": 0.5130341305043022,
+   "actual": 46.0,
+   "over": 1,
+   "logloss": 0.6674129048269992
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing TDs",
+   "line": 1.5,
+   "p_over": 0.6925159244791669,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 1.1793319800006734
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing TDs",
+   "line": 2.5,
+   "p_over": 0.3510810044053466,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.4324473842518786
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Interceptions",
+   "line": 0.5,
+   "p_over": 0.5042851386652936,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.7017543939032874
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Rushing yards",
+   "line": 13.5,
+   "p_over": 0.5013952186303088,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.6959415183484243
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Rush attempts",
+   "line": 2.5,
+   "p_over": 0.6035488533038731,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.9252024568574521
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Rushing yards",
+   "line": 42.5,
+   "p_over": 0.490401562621846,
+   "actual": 30.0,
+   "over": 0,
+   "logloss": 0.6741322410982843
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Rush attempts",
+   "line": 11.5,
+   "p_over": 0.5152328358683632,
+   "actual": 10.0,
+   "over": 0,
+   "logloss": 0.7240865772724375
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.5078346945048282,
+   "actual": 10.0,
+   "over": 1,
+   "logloss": 0.6775992888772483
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "Receiving yards",
+   "line": 56.5,
+   "p_over": 0.5034781570296909,
+   "actual": 131.0,
+   "over": 1,
+   "logloss": 0.6862149500293225
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.4810226883740246,
+   "actual": 5.0,
+   "over": 1,
+   "logloss": 0.7318408408120401
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "market": "Receiving yards",
+   "line": 40.5,
+   "p_over": 0.5036660147908392,
+   "actual": 49.0,
+   "over": 1,
+   "logloss": 0.6858418996387567
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "market": "Receptions",
+   "line": 3.5,
+   "p_over": 0.5287506150864856,
+   "actual": 5.0,
+   "over": 1,
+   "logloss": 0.6372383853381924
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "market": "Receiving yards",
+   "line": 38.5,
+   "p_over": 0.507041860478797,
+   "actual": 49.0,
+   "over": 1,
+   "logloss": 0.6791617137523229
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.5479002261339894,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 0.6016620777092715
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Receiving yards",
+   "line": 22.5,
+   "p_over": 0.4990100102823043,
+   "actual": 22.0,
+   "over": 0,
+   "logloss": 0.6911691587002889
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.4165441299355781,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.5387864598252425
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "market": "Receiving yards",
+   "line": 20.5,
+   "p_over": 0.5065049595130784,
+   "actual": 8.0,
+   "over": 0,
+   "logloss": 0.7062424698309905
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing yards",
+   "line": 242.5,
+   "p_over": 0.50325,
+   "actual": 291.0,
+   "over": 1,
+   "logloss": 0.6866682144622362
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Completions",
+   "line": 19.5,
+   "p_over": 0.5207,
+   "actual": 26.0,
+   "over": 1,
+   "logloss": 0.6525812188132836
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Pass attempts",
+   "line": 31.5,
+   "p_over": 0.52415,
+   "actual": 39.0,
+   "over": 1,
+   "logloss": 0.6459773760835554
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing TDs",
+   "line": 1.5,
+   "p_over": 0.5813499999999999,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 0.54240229386752
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Passing TDs",
+   "line": 2.5,
+   "p_over": 0.24929999999999997,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 1.389098288452625
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Interceptions",
+   "line": 0.5,
+   "p_over": 0.5817,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.8715564005339843
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Rushing yards",
+   "line": 29.5,
+   "p_over": 0.4967999999999999,
+   "actual": 25.0,
+   "over": 0,
+   "logloss": 0.6867675735959061
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "market": "Rush attempts",
+   "line": 5.5,
+   "p_over": 0.43769999999999987,
+   "actual": 4.0,
+   "over": 0,
+   "logloss": 0.5757197636839808
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "James Cook",
+   "market": "Rushing yards",
+   "line": 90.5,
+   "p_over": 0.4971499999999999,
+   "actual": 56.0,
+   "over": 0,
+   "logloss": 0.6874633640916477
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "James Cook",
+   "market": "Rush attempts",
+   "line": 19.5,
+   "p_over": 0.5005,
+   "actual": 16.0,
+   "over": 0,
+   "logloss": 0.6941476808935287
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.4133499999999999,
+   "actual": 3.0,
+   "over": 0,
+   "logloss": 0.533326889112504
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "market": "Receiving yards",
+   "line": 50.5,
+   "p_over": 0.5029,
+   "actual": 70.0,
+   "over": 1,
+   "logloss": 0.687363935804218
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.39944999999999986,
+   "actual": 7.0,
+   "over": 1,
+   "logloss": 0.9176666780540865
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "market": "Receiving yards",
+   "line": 49.5,
+   "p_over": 0.50525,
+   "actual": 103.0,
+   "over": 1,
+   "logloss": 0.6827019226984067
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.5843999999999999,
+   "actual": 7.0,
+   "over": 1,
+   "logloss": 0.5371695991055928
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "market": "Receiving yards",
+   "line": 32.5,
+   "p_over": 0.50335,
+   "actual": 51.0,
+   "over": 1,
+   "logloss": 0.6864695258067048
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.4115499999999999,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.5302633176584656
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "market": "Receiving yards",
+   "line": 22.5,
+   "p_over": 0.5068499999999999,
+   "actual": 12.0,
+   "over": 0,
+   "logloss": 0.7069418915821344
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing yards",
+   "line": 264.5,
+   "p_over": 0.50185,
+   "actual": 311.0,
+   "over": 1,
+   "logloss": 0.6894540087223276
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Completions",
+   "line": 24.5,
+   "p_over": 0.51775,
+   "actual": 28.0,
+   "over": 1,
+   "logloss": 0.6582627787064435
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Pass attempts",
+   "line": 40.5,
+   "p_over": 0.49254999999999993,
+   "actual": 46.0,
+   "over": 1,
+   "logloss": 0.7081593006804491
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing TDs",
+   "line": 1.5,
+   "p_over": 0.5499999999999999,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.7985076962177715
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Passing TDs",
+   "line": 2.5,
+   "p_over": 0.21459999999999996,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.2415621368382277
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Interceptions",
+   "line": 0.5,
+   "p_over": 0.5135,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.7205183773560772
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Rushing yards",
+   "line": 13.5,
+   "p_over": 0.48539999999999994,
+   "actual": 0.0,
+   "over": 0,
+   "logloss": 0.6643653791344931
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Bo Nix",
+   "market": "Rush attempts",
+   "line": 2.5,
+   "p_over": 0.5959,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.906092906897709
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Rushing yards",
+   "line": 40.5,
+   "p_over": 0.5010499999999999,
+   "actual": 30.0,
+   "over": 0,
+   "logloss": 0.6952493886518153
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Rush attempts",
+   "line": 11.5,
+   "p_over": 0.5012499999999999,
+   "actual": 10.0,
+   "over": 0,
+   "logloss": 0.6956503107780636
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.47634999999999994,
+   "actual": 10.0,
+   "over": 1,
+   "logloss": 0.7416024008293488
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "Receiving yards",
+   "line": 52.5,
+   "p_over": 0.5007499999999999,
+   "actual": 131.0,
+   "over": 1,
+   "logloss": 0.6916483044362096
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "market": "Receptions",
+   "line": 4.5,
+   "p_over": 0.4667499999999999,
+   "actual": 5.0,
+   "over": 1,
+   "logloss": 0.7619614965603053
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "market": "Receiving yards",
+   "line": 39.5,
+   "p_over": 0.4931999999999999,
+   "actual": 49.0,
+   "over": 1,
+   "logloss": 0.706840507691948
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "market": "Receptions",
+   "line": 3.5,
+   "p_over": 0.5043999999999998,
+   "actual": 5.0,
+   "over": 1,
+   "logloss": 0.6843856748913728
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "market": "Receiving yards",
+   "line": 36.5,
+   "p_over": 0.4999999999999999,
+   "actual": 49.0,
+   "over": 1,
+   "logloss": 0.6931471805599455
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.5406,
+   "actual": 3.0,
+   "over": 1,
+   "logloss": 0.6150756451397899
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "Receiving yards",
+   "line": 21.5,
+   "p_over": 0.5000999999999999,
+   "actual": 22.0,
+   "over": 1,
+   "logloss": 0.6929472005572793
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "market": "Receptions",
+   "line": 2.5,
+   "p_over": 0.3978999999999999,
+   "actual": 1.0,
+   "over": 0,
+   "logloss": 0.5073317345117347
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "market": "Receiving yards",
+   "line": 19.5,
+   "p_over": 0.49884999999999996,
+   "actual": 8.0,
+   "over": 0,
+   "logloss": 0.6908498215112618
+  }
+ ],
+ "tds": [
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "James Cook",
+   "p": 0.5791767165612235,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "p": 0.4151601927386639,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "p": 0.41013368631840696,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "p": 0.28391310590692626,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "p": 0.2161999959319211,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "p": 0.16966906824408357,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "p": 0.09666590159396683,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "p": 0.0906564408485597,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Ray Davis",
+   "p": 0.08710729543828144,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "p": 0.06620232857354375,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "p": 0.06147666919214778,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "BUF",
+   "player": "Jackson Hawes",
+   "p": 0.05149719864194703,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "p": 0.41621431577160484,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "p": 0.40111415226704455,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "p": 0.35162174216389147,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "p": 0.29991418653952284,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "p": 0.17750477082099786,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Evan Engram",
+   "p": 0.149910233295297,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "p": 0.14049673290739217,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "p": 0.11068415895466586,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "p": 0.09291156405840996,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "market",
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "p": 0.07043543232216948,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "James Cook",
+   "p": 0.54225,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "p": 0.36929999999999996,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "DJ Moore",
+   "p": 0.36515,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Dalton Kincaid",
+   "p": 0.25094999999999995,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Keon Coleman",
+   "p": 0.18874999999999997,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Ty Johnson",
+   "p": 0.14969999999999997,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Josh Allen",
+   "p": 0.09099999999999998,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Dawson Knox",
+   "p": 0.08259999999999999,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Ray Davis",
+   "p": 0.07734999999999999,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Skyler Bell",
+   "p": 0.05854999999999999,
+   "scored": 0,
+   "played": false
+  },
+  {
+   "view": "model",
+   "team": "BUF",
+   "player": "Tyrell Shavers",
+   "p": 0.053599999999999995,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "p": 0.3465,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "p": 0.3354,
+   "scored": 1,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "RJ Harvey",
+   "p": 0.29529999999999995,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "p": 0.24429999999999996,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Courtland Sutton",
+   "p": 0.14394999999999997,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Evan Engram",
+   "p": 0.12274999999999998,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Troy Franklin",
+   "p": 0.11514999999999997,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Adam Trautman",
+   "p": 0.09044999999999999,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Marvin Mims Jr.",
+   "p": 0.07669999999999999,
+   "scored": 0,
+   "played": true
+  },
+  {
+   "view": "model",
+   "team": "DEN",
+   "player": "Nate Adkins",
+   "p": 0.05544999999999999,
+   "scored": 0,
+   "played": false
+  }
+ ],
+ "market_lines": [
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "rec_yds",
+   "line": 60.5,
+   "actual": 131.0,
+   "over": 1,
+   "market_p_over": 0.46076059348268067,
+   "model_p_over": 0.40885
+  },
+  {
+   "team": "DEN",
+   "player": "Pat Bryant",
+   "market": "rec",
+   "line": 4.5,
+   "actual": 10.0,
+   "over": 1,
+   "market_p_over": 0.5078346945048282,
+   "model_p_over": 0.47635000000000005
+  },
+  {
+   "team": "BUF",
+   "player": "Khalil Shakir",
+   "market": "rec_yds",
+   "line": 55.5,
+   "actual": 103.0,
+   "over": 1,
+   "market_p_over": 0.4741498846413338,
+   "model_p_over": 0.43705000000000005
+  },
+  {
+   "team": "DEN",
+   "player": "Jaylen Waddle",
+   "market": "rec_yds",
+   "line": 38.5,
+   "actual": 49.0,
+   "over": 1,
+   "market_p_over": 0.507041860478797,
+   "model_p_over": 0.47005
+  },
+  {
+   "team": "DEN",
+   "player": "Jonah Coleman",
+   "market": "rush_yds",
+   "line": 50.5,
+   "actual": 30.0,
+   "over": 0,
+   "market_p_over": 0.3507801210389763,
+   "model_p_over": 0.3249
+  },
+  {
+   "team": "BUF",
+   "player": "James Cook",
+   "market": "rush_yds",
+   "line": 92.5,
+   "actual": 56.0,
+   "over": 0,
+   "market_p_over": 0.4665484229910867,
+   "model_p_over": 0.47805000000000003
+  }
+ ],
+ "missing": []
+}
