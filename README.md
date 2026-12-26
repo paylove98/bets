@@ -54,6 +54,13 @@ and the tracked lists -> scoreboard -> bets only if money is allowed.
 One pick per game (30-62%), a sleeper (25-42%), a long shot (10-22%) and the most likely double-double,
 all where the model and the player's own history agree within 10 points.
 
+## Threes (added Dec 26)
+    python scripts/threes_today.py --date YYYY-MM-DD     # after the day's main run
+`propmodel/threes.py`: attempts per minute x projected minutes (negative binomial) x shrunk 3P% (beta), recalibrated
+per line. Tested with `scripts/backtest_threes.py`: settings chosen on 2025-26, held-out 2026-27 (370 games) beats the
+player-history baseline by 0.023 log loss per prop [-0.027, -0.019]. One pick per game goes to the tracked list
+`threes_per_game` (same rule as the one-per-game list: 22+ minutes, lines 2+ to 4+, 30-62%, history within 10 points).
+
 ## Betting rules
 - Bet only at a 5%+ edge; quarter Kelly, capped at 2% of bankroll per game: props in the same game move
   together, so they share one cap. At most 5% of bankroll at risk per day (`staking.allocate`).

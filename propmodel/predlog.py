@@ -8,7 +8,7 @@ from .config import PRED_LOG
 COLS = ['pred_id', 'created_at', 'sport', 'game_date', 'game', 'tip', 'player', 'team', 'market', 'threshold',
         'model_p', 'price', 'price_time', 'implied', 'market_p', 'blend_p', 'edge', 'price_to_beat', 'stake',
         'list', 'model_version', 'result', 'actual', 'graded_at', 'close_price', 'close_time', 'clv']
-MARKETS = {'nba': ('pts', 'reb', 'ast', 'dd'), 'nfl': ('rec', 'ryd', 'rush', 'td')}
+MARKETS = {'nba': ('pts', 'reb', 'ast', 'dd', 'fg3'), 'nfl': ('rec', 'ryd', 'rush', 'td')}
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 
 
@@ -52,7 +52,7 @@ def _nba_actual(row, box):
     if pd.isna(r.minutes) or r.minutes == 0: return None
     if row.market == 'dd':
         return int((int(r.points >= 10) + int(r.rebounds >= 10) + int(r.assists >= 10)) >= 2)
-    return float(r[{'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}[row.market]])
+    return float(r[{'pts': 'points', 'reb': 'rebounds', 'ast': 'assists', 'fg3': 'three_point_field_goals_made'}[row.market]])
 
 
 def _nfl_actual(row, wk):
