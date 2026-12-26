@@ -114,7 +114,7 @@ def md(rep, date):
               f"- Per game: " + '; '.join(f"{x['gid']} {x['blend_minus_bet365']:+.4f} ({x['props']} props)" for x in s['per_game']),
               f"- Horse race against the price: b_mkt {enc.get('b_mkt', np.nan):.2f}, b_model {enc.get('b_mod', np.nan):+.2f} [{enc.get('b_mod_lo', np.nan):+.2f}, {enc.get('b_mod_hi', np.nan):+.2f}], implied model weight {enc.get('w', np.nan):.2f}.",
               '- Calibration slope (1 = right; <1 too extreme): ' + ', '.join(f"{k.split('_')[0]} {v['slope']:.2f} [{v['slope_lo']:.2f}, {v['slope_hi']:.2f}]" for k, v in s['calibration'].items()),
-              '- Proposed gate: ' + '; '.join(f"{k}: {'yes' if v else 'no'}" for k, v in s['gate']['checks'].items()), '']
+              '- Money gate: ' + '; '.join(f"{k}: {'yes' if v else 'no'}" for k, v in s['gate']['checks'].items()), '']
     lt = pd.DataFrame(rep['lists'])
     if len(lt):
         L += ['## Tracked lists (no real prices): hits against their own probabilities', '| sport | list | n | hits | expected | percentile | two-sided p |', '|---|---|---|---|---|---|---|']

@@ -10,7 +10,10 @@ PRED_LOG = DATA / 'predictions' / 'predictions.csv'
 BACKTESTS = DATA / 'backtests'
 
 LIMITS = dict(
-    min_graded_props_for_money=500,   # beat bet365 on this many graded, priced props before any money
+    # Money gate (approved by the user Dec 26, replaces "500 priced props and blend log loss below bet365's").
+    # Per sport, every condition must hold; tests are game-clustered (docs/EVALUATION.md).
+    money_gate=dict(min_games=40, min_props=300, min_games_for_tests=30, one_sided_z=1.645,
+                    slope_range=(0.8, 1.25), max_abs_intercept=0.2),
     min_backtest_nights=60,           # walk-forward backtest length
     edge_threshold=0.05,              # bet only when blended edge (expected profit per $1) clears this
     kelly_fraction=0.25,              # fractional Kelly

@@ -3,8 +3,9 @@
 NBA points / rebounds / assists / double-doubles first; NFL receptions / yards / TDs second.
 
 **Success = beating bet365's prices on props the model has never seen** (log loss, Brier score,
-calibration), not hit rate. No money until the blended model beats bet365 on 500 graded, priced props
-(`propmodel/config.py`, `LIMITS`). If it can't, the scoreboard says so.
+calibration), not hit rate. No money until the sport passes the money gate (`propmodel/config.py`,
+`LIMITS['money_gate']`, approved Dec 26): 40+ priced games, 300+ props, blend beats bet365 game-clustered at
+one-sided 95%, the model adds information beyond the price, and the blend is calibrated. If it can't, the scoreboard says so.
 
 ## Ground rules
 - Real-life data only (sportsdataverse ESPN box scores, nflverse). No video-game ratings.
@@ -28,7 +29,7 @@ and the tracked lists -> scoreboard -> bets only if money is allowed.
     python scripts/weekly_report.py --date YYYY-MM-DD      # writes docs/reports/YYYY-MM-DD.md
 - **Closing-line value:** bet365 is captured twice, at the morning run and about 30 minutes before the start.
   CLV = opening decimal price / closing decimal price - 1. Positive CLV on the would-be bets shows an edge
-  in weeks, long before 500 graded props do.
+  in weeks, long before 40 priced games do.
 - **Every rung is priced:** every line on a captured bet365 ladder is logged (list `ladder`), not just the
   picks, so the market comparison and the blend refit use everything.
 - **News re-run:** compares a fresh lineup file with the one used, prints who changed, re-runs the day with
@@ -59,15 +60,15 @@ all where the model and the player's own history agree within 10 points.
 - **Market selection:** results are tracked by prop type and price band (favourite, +100 to +300,
   +301 to +900, +901 or longer). A band whose blend still loses to bet365 after 150 graded props is stopped
   (stake 0) until it recovers (`scoreboard.by_band`).
-- No money at all until the blend beats bet365 on 500 graded priced props.
+- No money at all until the sport passes the money gate (40+ priced games and the game-clustered tests in docs/EVALUATION.md).
 
 ## Evaluation (overhauled Dec 26; details and sources in docs/EVALUATION.md)
     python scripts/evaluate_all.py      # full report: docs/reports/<date>_evaluation.md
 - Proper scores only (log loss, Brier). Units at the "price to beat" are not evidence (that price comes from the model).
 - The sample that counts is **games**: every interval is clustered by game, since one game's 150-230 ladder rungs move together.
 - "Beats bet365" = blend-minus-bet365 log loss below zero at one-sided 95% (game-clustered), the model's coefficient in a
-  horse-race regression against the price above zero, and a calibrated blend. A proposed money gate built on this
-  (40+ priced games) is in docs/EVALUATION.md; the active gate in config.py is unchanged until approved.
+  horse-race regression against the price above zero, and a calibrated blend. This is the money gate (40+ priced
+  games), active since Dec 26.
 - Tracked lists are judged against the Poisson-binomial distribution of their own probabilities.
 - Feature tests are paired on identical player-games, clustered, Holm-corrected; every config saves its predictions
   to data/backtests/preds/.
@@ -82,7 +83,7 @@ all where the model and the player's own history agree within 10 points.
 | `propmodel/staking.py` | 5% edge threshold, quarter Kelly, 2% per-game and 5% daily caps, money gate |
 | `propmodel/correction.py` | correction layer for repeated misses |
 | `propmodel/predlog.py` | prediction log and automatic grading |
-| `propmodel/evaluate.py`, `propmodel/evalreport.py` | game-clustered tests, calibration, encompassing test, list tests, proposed gate |
+| `propmodel/evaluate.py`, `propmodel/evalreport.py` | game-clustered tests, calibration, encompassing test, list tests, money gate |
 | `propmodel/scoreboard.py` | model vs bet365 vs blend; by prop type and price band; stopped bands; CLV |
 | `propmodel/backtest.py`, `scripts/backtest_nba.py` | walk-forward backtest, feature on/off tests, player-history benchmark |
 
@@ -92,5 +93,5 @@ bet365 ladders are saved as text, one line per player and market:
 NFL: RC receptions, RY receiving yards, RU rushing yards, TD anytime TD).
 
 ## Limits (from the build prompt)
-500 graded priced props before money · 60+ night backtest · bet only at 5%+ edge · quarter Kelly,
+money gate (40+ priced games, game-clustered tests; approved Dec 26) · 60+ night backtest · bet only at 5%+ edge · quarter Kelly,
 2% cap per game · 5% per day · no parlays unless every leg qualifies alone · ask before changing staking or adding a sport.

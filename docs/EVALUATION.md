@@ -51,7 +51,7 @@ summaries), `scripts/evaluate_all.py` (full report to `docs/reports/<date>_evalu
 8. **Game simulator against market lines:** no spread or total "leans" are published unless the simulator beats a
    coin flip at the market number on held-out games (one-sided 95%).
 
-## Proposed money gate (not active; the active rule in `config.py` is unchanged until approved)
+## Money gate (active since Dec 26, approved by the user; `config.LIMITS['money_gate']`)
 
 All five conditions must hold, per sport:
 - at least 40 priced games;
@@ -60,8 +60,9 @@ All five conditions must hold, per sport:
 - encompassing b_model > 0 at 95%;
 - blend calibration slope within 0.8–1.25 and |intercept| < 0.2.
 
-The current gate (500 priced props, blend log loss below bet365's) could be met in about three games, because one
-game supplies 150–230 correlated rungs.
+It replaced the old gate (500 priced props, blend log loss below bet365's), which could have been met in about
+three games because one game supplies 150–230 correlated rungs. The tests only count from 30 priced games, since
+clustered intervals are unreliable with fewer.
 
 ## Results of the overhaul
 

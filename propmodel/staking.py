@@ -15,9 +15,10 @@ def kelly_stake(prob, price, bankroll=None, limits=LIMITS):
 
 
 def money_allowed(scoreboard):
-    """Money only after the model (blended) has beaten bet365 on enough graded, priced props."""
-    return (scoreboard.get('n_priced', 0) >= LIMITS['min_graded_props_for_money']
-            and scoreboard.get('blend_logloss', 9) < scoreboard.get('market_logloss', 0))
+    """Money only once the sport's money gate has passed (config.LIMITS['money_gate']; approved Dec 26):
+    40+ priced games, 300+ props, blend beats bet365 game-clustered at one-sided 95%, the model adds information
+    beyond the price (encompassing test), and the blend is calibrated."""
+    return bool(scoreboard.get('gate_passed', False))
 
 
 def allocate(bets, bankroll=None, limits=LIMITS):

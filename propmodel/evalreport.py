@@ -2,9 +2,10 @@
 Used by the daily runs (short text) and scripts/evaluate_all.py (full report). Methods: docs/EVALUATION.md."""
 import numpy as np, pandas as pd
 from . import predlog, evaluate as E
+from .config import LIMITS
 
-# Proposed money gate (NOT active: the active gate is still LIMITS in config.py until the user approves a change)
-GATE = dict(min_games=40, min_props=300, alpha=0.05, slope_range=(0.8, 1.25), max_abs_intercept=0.2)
+# Money gate, active since Dec 26 (approved by the user): config.LIMITS['money_gate']
+GATE = LIMITS['money_gate']
 
 
 def priced(log=None, sport=None):
@@ -34,10 +35,10 @@ def priced_section(sport, log=None):
 
 
 def gate_check(s):
-    """Proposed gate. Every condition must hold."""
+    """The money gate. Every condition must hold."""
     c = s['blend_vs_bet365']; enc = s.get('encompassing', {}); cal = s['calibration']['blend_p']
-    testable = s['games'] >= 30   # cluster-robust intervals need about 30+ clusters; below that the tests don't count
-    one_sided_ok = testable and c.get('se') and not np.isnan(c['se']) and (c['mean'] + 1.645 * c['se'] < 0)
+    testable = s['games'] >= GATE['min_games_for_tests']   # cluster-robust intervals need about 30+ clusters; below that the tests don't count
+    one_sided_ok = testable and c.get('se') and not np.isnan(c['se']) and (c['mean'] + GATE['one_sided_z'] * c['se'] < 0)
     checks = {
         f"{GATE['min_games']}+ priced games": s['games'] >= GATE['min_games'],
         f"{GATE['min_props']}+ priced props": s['props'] >= GATE['min_props'],
@@ -83,9 +84,9 @@ def daily_text(sport, log=None):
     lines = [f"{sport.upper()} evaluation: {s['props']} priced props from {s['games']} games (the sample that counts is games).",
              f"  blend minus bet365 log loss {fmt_ci(c)} (negative = better)" + ('' if c.get('enough') else f"; under 30 games, so the interval is not trustworthy"),
              f"  model's weight against the price (encompassing): {enc.get('w', float('nan')):.2f}, b_mod {enc.get('b_mod', float('nan')):+.2f} [{enc.get('b_mod_lo', float('nan')):+.2f}, {enc.get('b_mod_hi', float('nan')):+.2f}]",
-             f"  proposed gate: {sum(s['gate']['checks'].values())} of {len(s['gate']['checks'])} conditions met; " + ('PASSED' if s['gate']['passed'] else 'not passed')]
+             f"  money gate: {sum(s['gate']['checks'].values())} of {len(s['gate']['checks'])} conditions met; " + ('PASSED' if s['gate']['passed'] else 'not passed, no money')]
     if s['games'] >= 10 and not np.isnan(s['games_needed']):
         lines.append(f"  at the current difference, about {max(30, int(s['games_needed']))} games would be needed to confirm it")
     else:
-        lines.append(f"  too few games to estimate how many more are needed; the proposed gate asks for {GATE['min_games']}")
+        lines.append(f"  too few games to estimate how many more are needed; the money gate asks for {GATE['min_games']}")
     return '\n'.join(lines)

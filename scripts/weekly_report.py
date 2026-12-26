@@ -15,7 +15,7 @@ md = [f'# Weekly report · week ending {a.date}', '']
 for sp in ('nba', 'nfl'):
     s = scoreboard.scoreboard(sport=sp)
     md += [f'## {sp.upper()}: model vs bet365 (all graded, priced props to date)', '',
-           f"- Priced props graded: **{s.get('n_priced', 0)} of {LIMITS['min_graded_props_for_money']}**",
+           f"- Priced games graded: **{s.get('games', 0)} of {LIMITS['money_gate']['min_games']}** ({s.get('n_priced', 0)} props; the money gate needs {LIMITS['money_gate']['min_props']}+)",
            f"- Log loss (lower is better): model {s.get('model_logloss', float('nan')):.4f} · bet365 {s.get('market_logloss', float('nan')):.4f} · blend {s.get('blend_logloss', float('nan')):.4f}",
            f"- Verdict: {s.get('verdict', 'no priced props yet')}", '']
     if s.get('calibration'):
