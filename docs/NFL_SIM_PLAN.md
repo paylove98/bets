@@ -96,4 +96,5 @@ the sim vs 70% for real), so the first-down shortfall comes from early downs, no
 5. Feed the share model's player distributions into the game sim so box scores, props and correlations come from
    one engine.
 6. Post-game grading of every report: `scripts/postmortem_nfl.py` (BUF @ DEN done Dec 26:
-   docs/reports/2026-12-26_BUF-DEN_postmortem.md; WAS @ MIN due Dec 27).
+   docs/reports/2026-12-26_BUF-DEN_postmortem.md; WAS @ MIN done Dec 27 with a two-game summary:
+   docs/reports/2026-12-27_WAS-MIN_postmortem.md). Both games: no data errors; receiver percentiles averaged 50.
