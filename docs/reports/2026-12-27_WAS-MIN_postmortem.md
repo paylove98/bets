@@ -59,7 +59,7 @@ Biggest surprises:
 Williams (22%). TD log loss was 0.398.
 
 ## Tracked picks (logged before kickoff)
-4 of 7 hit:
+3 of 7 hit:
 - Jefferson (MIN) 6+ catches and Hockenson (MIN) 4+ catches hit.
 - Aaron Jones (MIN) 60+ rush yds long shot hit.
 - Diggs (WAS) 4+ catches, Addison (MIN) 60+ rec yds and both TDs (Hockenson, Aaron Jones) missed.
