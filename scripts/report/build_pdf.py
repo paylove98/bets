@@ -182,18 +182,18 @@ for g in D:
     for side in ('away', 'home'):
         T = V['teams'][side]; q = T['passing']
         S.append(p(f"{m[side+'_name']}", H3))
-        rows = [['Passing', 'Cmp / Att', 'Yards', 'range', 'TD', 'INT', 'Sacks']]
-        rows.append([lab(q['name']), f"{q['cmp']['mean']:.1f} / {q['att']['mean']:.1f}", f"{q['yds']['mean']:.0f}", rng(q['yds']), f"{q['td']['mean']:.2f}", f"{q['int']['mean']:.2f}", f"{q['sacks']['mean']:.1f}"])
+        rows = [['Passing', 'Cmp / Att', 'Yards (middle)', '8-in-10 range', 'TD', 'INT', 'Sacks']]
+        rows.append([lab(q['name']), f"{q['cmp']['mean']:.1f} / {q['att']['mean']:.1f}", f"{q['yds']['p50']:.0f}", rng(q['yds']), f"{q['td']['mean']:.2f}", f"{q['int']['mean']:.2f}", f"{q['sacks']['mean']:.1f}"])
         S.append(table(rows, [x * inch for x in [2.1, 0.95, 0.65, 0.85, 0.5, 0.5, 0.55]]))
-        rows = [['Rushing', 'Carries', 'Yards', 'range', 'TD']]
-        rows.append([lab(q['name']) + ' (incl. scrambles)', f"{q['rush_att']['mean']:.1f}", f"{q['rush_yds']['mean']:.0f}", rng(q['rush_yds']), f"{q['rush_td']['mean']:.2f}"])
+        rows = [['Rushing', 'Carries', 'Yards (middle)', '8-in-10 range', 'TD']]
+        rows.append([lab(q['name']) + ' (incl. scrambles)', f"{q['rush_att']['mean']:.1f}", f"{q['rush_yds']['p50']:.0f}", rng(q['rush_yds']), f"{q['rush_td']['mean']:.2f}"])
         for r in T['rushing']:
             if r['car']['mean'] < 0.9: continue
-            rows.append([lab(r['name']), f"{r['car']['mean']:.1f}", f"{r['yds']['mean']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
+            rows.append([lab(r['name']), f"{r['car']['mean']:.1f}", f"{r['yds']['p50']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
         S.append(Spacer(1, 3)); S.append(table(rows, [x * inch for x in [2.6, 0.75, 0.65, 0.85, 0.5]]))
-        rows = [['Receiving', 'Targets', 'Rec', 'range', 'Yards', 'range', 'TD']]
+        rows = [['Receiving', 'Targets', 'Rec (middle)', 'range', 'Yards (middle)', 'range', 'TD']]
         for r in T['receiving'][:8]:
-            rows.append([lab(r['name']), f"{r['tgt']['mean']:.1f}", f"{r['rec']['mean']:.1f}", rng(r['rec']), f"{r['yds']['mean']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
+            rows.append([lab(r['name']), f"{r['tgt']['mean']:.1f}", f"{r['rec']['p50']:.0f}", rng(r['rec']), f"{r['yds']['p50']:.0f}", rng(r['yds']), f"{r['td']['mean']:.2f}"])
         S.append(Spacer(1, 3)); S.append(table(rows, [x * inch for x in [2.1, 0.65, 0.5, 0.6, 0.55, 0.7, 0.5]]))
         S.append(p(f"Kicker: {T['kicker']} · field goals {T['team']['fg']['mean']:.2f} made on {T['team']['fga']['mean']:.2f} attempts.", SMALL))
     S.append(PageBreak())

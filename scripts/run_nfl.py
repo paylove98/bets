@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import numpy as np, pandas as pd
-from propmodel import evalreport, nfl_model as M, nfl_qb, predlog, scoreboard, market, staking, data
+from propmodel import evalreport, ranges, nfl_model as M, nfl_qb, predlog, scoreboard, market, staking, data
 from propmodel.config import DATA
 from run_daily import blend_params, weekly_refit   # same blend state file as the NBA run
 
@@ -92,7 +92,7 @@ def main():
         gsum.append(dict(game=gm, time=x.gametime, away=float(sc[:, 0].mean()), home=float(sc[:, 1].mean()), home_win=float((sc[:, 1] > sc[:, 0]).mean()),
                          total=float(sc.sum(1).mean()), home_margin_line=float(x.spread_line), line_total=float(x.total_line),
                          p_over=float((sc.sum(1) > x.total_line).mean()), qbs={k: v['_disp'] for k, v in qbs.items()}))
-    R = pd.DataFrame(rows); R.to_csv(DATA / 'projections' / f'{a.date}_nfl.csv', index=False)
+    R = ranges.add_columns(pd.DataFrame(rows), 'nfl'); R.to_csv(DATA / 'projections' / f'{a.date}_nfl.csv', index=False)   # middle + 8-in-10 range
     json.dump(gsum, open(DATA / 'gamesims' / f'{a.date}_summary.json', 'w'), indent=1)
     created = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); logrows = []
     hist = f[f.week < week]

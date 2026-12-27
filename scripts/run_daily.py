@@ -10,7 +10,7 @@ import sys, json, argparse, pathlib
 from datetime import datetime, timezone
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
-from propmodel import evalreport, nba_model as M, predlog, scoreboard, market, staking, data, correction
+from propmodel import evalreport, ranges, nba_model as M, predlog, scoreboard, market, staking, data, correction
 from propmodel.config import DATA, BLEND, LIMITS
 
 STATE = DATA / 'blend_state.json'
@@ -105,7 +105,7 @@ def main():
     if cw.exists():   # correction layer (kept because it improved held-out log loss; see docs/BACKTEST.md)
         R = correction.correct_frame(R, json.load(open(cw))['weights_live'])
     projdir = DATA / 'projections'; projdir.mkdir(exist_ok=True)
-    R.to_csv(projdir / f'{a.date}_nba.csv', index=False)
+    R = ranges.add_columns(R, 'nba'); R.to_csv(projdir / f'{a.date}_nba.csv', index=False)   # middle + 8-in-10 range
     h = b[b.game_date < a.date]
     created = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     rows = []

@@ -3,7 +3,7 @@
 import sys, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT))
 import pandas as pd
-from propmodel import nba_model as M
+from propmodel import nba_model as M, ranges as G
 date, T = sys.argv[1], json.loads(sys.argv[2]); note = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
 t = pd.read_csv(ROOT / f'data/picks/{date}_nba_tracked.csv'); R = pd.read_csv(ROOT / f'data/projections/{date}_nba.csv').set_index('key')
 b = pd.read_csv(ROOT / 'data/raw/nba/player_box_2027.csv', low_memory=False); b = b[b.game_date < date]
@@ -14,7 +14,8 @@ def rec(r):
     g = b[b.key == M.norm(r.player)]
     s = ((g.points >= 10).astype(int) + (g.rebounds >= 10).astype(int) + (g.assists >= 10).astype(int) >= 2) if r.market == 'dd' else g[col[r.market]] >= r.threshold
     p = R.loc[M.norm(r.player)]
-    return f"Projects {p.mu_pts:.1f}/{p.mu_reb:.1f}/{p.mu_ast:.1f} in {p['min']:.0f} min. {int(s.sum())} of {len(s)} games, {int(s.tail(10).sum())} of his last 10." + note.get(r.player, '')
+    return (f"Middle {G.fmt(p, 'nba', 'pts', 'pts')}, {G.fmt(p, 'nba', 'reb', 'reb')}, {G.fmt(p, 'nba', 'ast', 'ast')} in {p['min']:.0f} min. "
+            f"{int(s.sum())} of {len(s)} games, {int(s.tail(10).sum())} of his last 10." + note.get(r.player, ''))
 prop = lambda r: 'Double-double' if r.market == 'dd' else f"{int(r.threshold)}+ {lab[r.market]}"
 beat = lambda x: "'" + (str(x) if str(x).startswith('-') else '+' + str(x).lstrip('+'))
 row = lambda *a: list(a) + [None] * (11 - len(a))
@@ -32,5 +33,5 @@ th = ROOT / f'data/picks/{date}_nba_threes.csv'
 if th.exists():
     x = pd.read_csv(th); x['o'] = x.game.map(order.index); x = x.sort_values('o')
     out['th'] = [row(f"{T[r.game]} {r.game}", f"{r.player} ({r.team})", f"{int(r.line)}+ threes", f"{round(r.p * 100)}%", beat(r.price_to_beat), 'Threes',
-                     f"Projects {r.mu_3pm:.1f} made on {r.mu_3pa:.1f} tries ({r.pct3 * 100:.1f}%) in {r.minutes:.0f} min. {r.record}. Season {r.season_avg}." + note.get(r.player, '')) for r in x.itertuples()]
+                     f"Middle {r.middle}, on about {r.mu_3pa:.0f} tries ({r.pct3 * 100:.0f}%) in {r.minutes:.0f} min. {r.record}. Season {r.season_avg}." + note.get(r.player, '')) for r in x.itertuples()]
 print(json.dumps(out, ensure_ascii=False))

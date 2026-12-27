@@ -6,7 +6,7 @@ model chance 30-62%; the player's season hit rate on that line within 10 points 
 import sys, json, argparse, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'scripts'))
 import numpy as np, pandas as pd
-from propmodel import threes as T, nba_model as M, predlog, market
+from propmodel import ranges, threes as T, nba_model as M, predlog, market
 from propmodel.config import RAW, DATA, BACKTESTS
 from run_daily import blend_params
 
@@ -22,7 +22,7 @@ rate, pct, conc = T.rates(X, L)
 P = T.recalibrate(T.probs(rate, pct, conc, X['min'].values, n=20000), json.load(open(BACKTESTS / 'nba_threes.json'))['recal_weights'])
 for j, t in enumerate(T.LINES): X[f'fg3_{t}'] = P[:, j]
 X['mu_3pa'] = rate * X['min']; X['pct3'] = pct; X['mu_3pm'] = X.mu_3pa * X.pct3
-X.to_csv(DATA / f'projections/{a.date}_nba_threes.csv', index=False)
+X = ranges.add_columns(X, 'threes'); X.to_csv(DATA / f'projections/{a.date}_nba_threes.csv', index=False)
 A, B, W = (blend_params('nba')[k] for k in ('A', 'B', 'W'))
 cur = d[d.game_date >= '2026-10-01']
 rows, out = [], []
@@ -42,6 +42,7 @@ for gi, g in X.groupby('gi'):
     rows.append(dict(sport='nba', game_date=a.date, game=r.game, player=r['name'], team=r.team, market='fg3', threshold=t, model_p=float(pm),
                      price_to_beat=ptb, list='threes_per_game', model_version='nba-threes-v1'))
     out.append(dict(game=r.game, player=r['name'], team=r.team, line=t, p=pm, price_to_beat=ptb, mu_3pa=r.mu_3pa, mu_3pm=r.mu_3pm, pct3=r.pct3, minutes=r['min'],
+                    middle=ranges.fmt(r, 'threes', 'fg3', 'made'),
                     record=f"{int((hist.fgm3 >= t).sum())} of {len(hist)} games, {int((hist.fgm3.tail(10) >= t).sum())} of his last 10",
                     season_avg=f"{hist.fgm3.mean():.1f} made on {hist.fga3.mean():.1f} tries"))
 L0 = predlog.read()

@@ -54,6 +54,12 @@ and the tracked lists -> scoreboard -> bets only if money is allowed.
 One pick per game (30-62%), a sleeper (25-42%), a long shot (10-22%) and the most likely double-double,
 all where the model and the player's own history agree within 10 points.
 
+## Middle and range (Dec 27)
+Every simulated projection is shown as its **middle** (median: half the simulated games above, half below) and its
+**8-in-10 range** (10th to 90th percentile), e.g. "Middle 5 catches (2-10), 68 yds (21-137)". `propmodel/ranges.py`
+reads them off the stored probability ladders; the runs save `<stat>_mid/_p10/_p90` columns in the projections files,
+and the sheet rows (`scripts/report/nba_sheet_rows.py`, `nfl_sheet_rows.py`) and the simulation PDF use them.
+
 ## Threes (added Dec 26)
     python scripts/threes_today.py --date YYYY-MM-DD     # after the day's main run
 `propmodel/threes.py`: attempts per minute x projected minutes (negative binomial) x shrunk 3P% (beta), recalibrated
