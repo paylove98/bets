@@ -1,0 +1,137 @@
+[
+ {
+  "game": "TB @ ATL",
+  "time": "13:00",
+  "away": 24.6912,
+  "home": 19.8046,
+  "home_win": 0.3638,
+  "total": 44.4958,
+  "home_margin_line": -3.5,
+  "line_total": 40.5,
+  "p_over": 0.6234,
+  "qbs": {
+   "TB": "Baker Mayfield",
+   "ATL": "Daniel Jones"
+  }
+ },
+ {
+  "game": "CLE @ BAL",
+  "time": "13:00",
+  "away": 21.2871,
+  "home": 22.8564,
+  "home_win": 0.5458,
+  "total": 44.1435,
+  "home_margin_line": 3.0,
+  "line_total": 42.5,
+  "p_over": 0.5569,
+  "qbs": {
+   "CLE": "Shedeur Sanders",
+   "BAL": "Jacoby Brissett"
+  }
+ },
+ {
+  "game": "LAC @ MIA",
+  "time": "13:00",
+  "away": 21.3649,
+  "home": 20.6952,
+  "home_win": 0.4761,
+  "total": 42.0601,
+  "home_margin_line": -4.5,
+  "line_total": 42.5,
+  "p_over": 0.4903,
+  "qbs": {
+   "LAC": "Justin Herbert",
+   "MIA": "Malik Willis"
+  }
+ },
+ {
+  "game": "ARI @ NO",
+  "time": "13:00",
+  "away": 19.8963,
+  "home": 20.3978,
+  "home_win": 0.5189,
+  "total": 40.2941,
+  "home_margin_line": 7.0,
+  "line_total": 45.5,
+  "p_over": 0.3193,
+  "qbs": {
+   "ARI": "Carson Beck",
+   "NO": "Spencer Rattler"
+  }
+ },
+ {
+  "game": "NE @ NYJ",
+  "time": "13:00",
+  "away": 19.2124,
+  "home": 25.203,
+  "home_win": 0.6915,
+  "total": 44.4154,
+  "home_margin_line": 2.5,
+  "line_total": 40.5,
+  "p_over": 0.615,
+  "qbs": {
+   "NE": "Tommy DeVito",
+   "NYJ": "Geno Smith"
+  }
+ },
+ {
+  "game": "CAR @ PIT",
+  "time": "13:00",
+  "away": 24.5903,
+  "home": 19.2505,
+  "home_win": 0.3393,
+  "total": 43.8408,
+  "home_margin_line": -3.0,
+  "line_total": 42.5,
+  "p_over": 0.5518,
+  "qbs": {
+   "CAR": "Bryce Young",
+   "PIT": "Will Howard"
+  }
+ },
+ {
+  "game": "TEN @ LV",
+  "time": "16:05",
+  "away": 22.8738,
+  "home": 22.6495,
+  "home_win": 0.4989,
+  "total": 45.5233,
+  "home_margin_line": 3.0,
+  "line_total": 51.5,
+  "p_over": 0.2891,
+  "qbs": {
+   "TEN": "Cam Ward",
+   "LV": "Fernando Mendoza"
+  }
+ },
+ {
+  "game": "SF @ KC",
+  "time": "16:25",
+  "away": 27.09,
+  "home": 25.1867,
+  "home_win": 0.4346,
+  "total": 52.2767,
+  "home_margin_line": -2.5,
+  "line_total": 47.5,
+  "p_over": 0.6351,
+  "qbs": {
+   "SF": "Brock Purdy",
+   "KC": "Patrick Mahomes"
+  }
+ },
+ {
+  "game": "JAX @ DAL",
+  "time": "20:20",
+  "away": 27.7596,
+  "home": 24.1392,
+  "home_win": 0.3795,
+  "total": 51.8988,
+  "home_margin_line": -3.0,
+  "line_total": 55.5,
+  "p_over": 0.3758,
+  "qbs": {
+   "JAX": "Trevor Lawrence",
+   "DAL": "Dak Prescott"
+  }
+ }
+]

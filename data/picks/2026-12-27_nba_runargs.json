@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "lineups": "data/lineups/2026-12-27_nba.json",
+ "spreads": "{\"OKC\":16.5,\"HOU\":-16.5,\"WSH\":11.5,\"CLE\":-11.5,\"CHA\":9.5,\"MIA\":-9.5,\"BKN\":11.5,\"NY\":-11.5,\"MIL\":9.0,\"ORL\":-9.0,\"UTAH\":-2.5,\"SAC\":2.5,\"POR\":3.5,\"DET\":-3.5,\"ATL\":5.5,\"SA\":-5.5,\"IND\":10.0,\"DEN\":-10.0,\"MIN\":-1.5,\"GS\":1.5,\"PHI\":-8.5,\"LAC\":8.5,\"MEM\":2.5,\"LAL\":-2.5}",
+ "prices": null,
+ "price_time": null,
+ "no_fetch": true,
+ "started": ""
+}

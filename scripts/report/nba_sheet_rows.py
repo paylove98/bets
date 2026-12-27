@@ -25,6 +25,12 @@ for L, k, lbl in [('one_per_game', 'opg', 'track'), ('dd_per_game', 'dd', None)]
 out['sl'] = []
 for g in order:
     for L, nm in [('sleeper', 'Sleeper'), ('long_shot', 'Long shot')]:
-        r = next(t[(t.list == L) & (t.game == g)].itertuples())
+        r = next(t[(t.list == L) & (t.game == g)].itertuples(), None)
+        if r is None: continue
         out['sl'].append(row(f"{T[g]} {g}", f"{r.player} ({r.team})", prop(r), f"{round(r.model_p * 100)}%", beat(r.price_to_beat), nm, rec(r)))
+th = ROOT / f'data/picks/{date}_nba_threes.csv'
+if th.exists():
+    x = pd.read_csv(th); x['o'] = x.game.map(order.index); x = x.sort_values('o')
+    out['th'] = [row(f"{T[r.game]} {r.game}", f"{r.player} ({r.team})", f"{int(r.line)}+ threes", f"{round(r.p * 100)}%", beat(r.price_to_beat), 'Threes',
+                     f"Projects {r.mu_3pm:.1f} made on {r.mu_3pa:.1f} tries ({r.pct3 * 100:.1f}%) in {r.minutes:.0f} min. {r.record}. Season {r.season_avg}." + note.get(r.player, '')) for r in x.itertuples()]
 print(json.dumps(out, ensure_ascii=False))

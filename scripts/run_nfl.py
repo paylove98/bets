@@ -19,7 +19,7 @@ MKS = {'RC': 'rec', 'RY': 'ryd', 'RU': 'rush', 'TD': 'td'}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True); ap.add_argument('--out', default=''); ap.add_argument('--ques', default='')
-    ap.add_argument('--play', default='', help='questionable on the report but expected to play (full practice, coach says so): treated as active')
+    ap.add_argument('--play', default='', help='questionable but confirmed active: use only after inactives are posted (90 min before kickoff). Dec 26: Chase Brown (CIN) was passed here on practice reports and was then inactive')
     ap.add_argument('--qb', default=''); ap.add_argument('--prices'); ap.add_argument('--price-time'); ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--sims', type=int, default=10000); ap.add_argument('--games', default='', help='only these games, e.g. "BUF@DEN,WAS@MIN"')
     a = ap.parse_args()
