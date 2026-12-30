@@ -59,6 +59,9 @@ Every simulated projection is shown as its **middle** (median: half the simulate
 **8-in-10 range** (10th to 90th percentile), e.g. "Middle 5 catches (2-10), 68 yds (21-137)". `propmodel/ranges.py`
 reads them off the stored probability ladders; the runs save `<stat>_mid/_p10/_p90` columns in the projections files,
 and the sheet rows (`scripts/report/nba_sheet_rows.py`, `nfl_sheet_rows.py`) and the simulation PDF use them.
+Checked on Dec 27 results: 83-91% of NBA and 90-92% of NFL results landed inside the range (target about 80%).
+Dec 30 fix: a yards range whose low end falls under the first 10-yard rung is shown as "≤9" instead of being
+interpolated from zero, because the ladder can't see the spike at 0 yards (no catch, no carry).
 
 ## Threes (added Dec 26)
     python scripts/threes_today.py --date YYYY-MM-DD     # after the day's main run

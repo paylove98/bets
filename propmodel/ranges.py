@@ -29,6 +29,7 @@ def quantile(row, prefix, ks, q, step):
     if step == 1:
         if j == 1 and k[1] > 1: return f'<{int(k[1])}'          # ladder starts above 1 (NBA points start at 5)
         return int(k[j] - 1) if k[j] - k[j - 1] == 1 else int(k[j - 1])
+    if j == 1: return f'<{int(k[1])}'   # below the first yards rung: the ladder can't see the spike at 0 (no catch, no carry)
     s1, s2 = s[j - 1], s[j]
     return int(round(k[j - 1] + (s1 - target) / max(s1 - s2, 1e-9) * (k[j] - k[j - 1])))
 
