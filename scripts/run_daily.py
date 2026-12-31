@@ -10,6 +10,7 @@ import sys, json, argparse, pathlib
 from datetime import datetime, timezone
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
+from propmodel.config import NBA_SEASON
 from propmodel import evalreport, ranges, nba_model as M, predlog, scoreboard, market, staking, data, correction
 from propmodel.config import DATA, BLEND, LIMITS
 
@@ -97,6 +98,10 @@ def main():
     json.dump({k: v for k, v in vars(a).items()}, open(DATA / 'picks' / f'{a.date}_nba_runargs.json', 'w'), indent=1)
     paths = data.nba_paths() if a.no_fetch else data.fetch_nba()
     b, t = M.load(paths['box'], paths['team'])
+    # last season's rates are the prior for every returning player (Dec 31 test, docs/EVALUATION.md)
+    prev = data.nba_paths(NBA_SEASON - 1)['box']
+    if not prev.exists(): data.fetch_nba(NBA_SEASON - 1)
+    pb = pd.read_csv(prev, low_memory=False); pb['key'] = pb.athlete_display_name.map(M.norm); M.set_prior(pb); print('last-season priors', len(M.PRIOR))
     n = predlog.grade(nba_box=pd.read_csv(paths['box'], low_memory=False)); print('graded', n)
     params, note = weekly_refit('nba', a.date); print('blend', params, note)
     A, B, W = params['A'], params['B'], params['W']

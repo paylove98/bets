@@ -8,7 +8,22 @@ norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(
 P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.8, cap=40.0, usage=0.5,
          r_pts=14.0, r_reb=9.0, r_ast=7.0, min_sd=0.13, b2b=0.97, recent_games=3,
          use_opp=True, use_pace=True, use_usage=True, use_blowout=True, blowout_k=0.008,
-         game_sd=0.10, team_sd=0.10)   # Dec 23 backtest: shared game factors 0.10 and absorb 0.8 beat the old model in both seasons
+         game_sd=0.10, team_sd=0.10,
+         k_prior=150.0,      # Dec 31: shrink rates toward the player's OWN last-season rate (150 minutes of weight); rookies keep the league prior.
+                             # Chosen on 2025-26 from (60, 150, 400); held-out 2026-27 after the correction layer: -0.0024 log loss [-0.0032, -0.0015], 403 games
+         role_min=False)     # Dec 31 test, NOT kept: minutes from games in tonight's role (no better on either season)
+PRIOR = {}   # key -> last-season per-minute rates, set by set_prior(); empty = league prior for everyone
+
+def set_prior(prev_box):
+    """Last-season per-minute rates for each player, shrunk toward the positional league rate (k_rate minutes)."""
+    h = prev_box[prev_box.minutes > 0]
+    if 'season_type' in h: h = h[h.season_type == 2]
+    lg = {s: h[s].sum() / h.minutes.sum() for s in ['points', 'rebounds', 'assists']}
+    PRIOR.clear()
+    for key, g in h.groupby('key'):
+        m = float(g.minutes.sum())
+        PRIOR[key] = {s: (float(g[s].sum()) + P['k_rate'] * lg[s] * pos_mult(g, s)) / (m + P['k_rate']) for s in lg}
+   # Dec 23 backtest: shared game factors 0.10 and absorb 0.8 beat the old model in both seasons
 
 def load(box_path, team_path):
     b = pd.read_csv(box_path, low_memory=False)
@@ -56,8 +71,15 @@ def player_base(b, team, asof):
         for s in ['points', 'rebounds', 'assists']:
             obs = float((wr * g[s]).sum())
             # positional prior: player's own season rate shrunk to league
-            rate[s] = (obs + P['k_rate'] * lg[s] * pos_mult(g, s)) / (totm + P['k_rate'])
-        rows.append(dict(key=key, name=g.athlete_display_name.iloc[0], team=team, pos=g.athlete_position_abbreviation.iloc[0],
+            if P['k_prior'] > 0 and key in PRIOR:
+                rate[s] = (obs + P['k_prior'] * PRIOR[key][s]) / (totm + P['k_prior'])
+            else:
+                rate[s] = (obs + P['k_rate'] * lg[s] * pos_mult(g, s)) / (totm + P['k_rate'])
+        st = g.starter == True; role = {}
+        for lab, msk in (('start', st), ('bench', ~st)):
+            gm = g[msk]; w = P['min_decay'] ** np.arange(len(gm))
+            role[f'{lab}_min'] = float((w * gm.minutes).sum() / w.sum()) if len(gm) else np.nan; role[f'n_{lab}'] = int(len(gm))
+        rows.append(dict(**role, key=key, name=g.athlete_display_name.iloc[0], team=team, pos=g.athlete_position_abbreviation.iloc[0],
                          base_min=mins, gp=len(g), recent=bool(set(g.game_id) & rec), last=g.game_date.iloc[0],
                          starter_rate=float(g.starter.head(5).mean()), **{f'r_{s}': v for s, v in rate.items()}))
     return pd.DataFrame(rows)
@@ -81,6 +103,14 @@ def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b
     ref = d[d.recent & (d.base_min >= 8)]
     ref_pts = float((ref.base_min * ref.r_points).sum())
     a = d[d.plays].copy()
+    if P['role_min'] and len(stk) >= 5:
+        # starting tonight: his minutes when he starts (if he has 2+ starts), else the old 24-minute floor
+        m1 = a.key.isin(stk) & (a.n_start >= 2)
+        a.loc[m1, 'base_min'] = a.loc[m1, 'start_min']
+        # a regular starter coming off the bench tonight: his bench minutes (2+ bench games), else 80% of his usual
+        reg = ~a.key.isin(stk) & (a.starter_rate >= 0.6)
+        a.loc[reg & (a.n_bench >= 2), 'base_min'] = a.loc[reg & (a.n_bench >= 2), 'bench_min']
+        a.loc[reg & (a.n_bench < 2), 'base_min'] *= 0.8
     a.loc[a.key.isin(stk), 'base_min'] = np.maximum(a.loc[a.key.isin(stk), 'base_min'], 24.0)
     resid = 240.0 - a.base_min.sum()
     if resid > 0:

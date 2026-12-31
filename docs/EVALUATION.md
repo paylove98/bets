@@ -88,3 +88,20 @@ See `docs/reports/2026-12-26_evaluation.md` for the numbers. In short:
   totals had called a tie; "recent_5" shows no detectable difference. All three past decisions stand.
 - **Tracked lists:** NBA 28 hits of 48 against 22.2 expected (96th percentile, p 0.11), and NFL 6 of 13 against 5.8.
   Neither is distinguishable from the model's own probabilities.
+
+## Dec 31 refinement round (six pre-registered tests, Holm-corrected as one batch)
+Each candidate was set up before looking at the held-out season: settings chosen on 2025-26 (NBA) or on early weeks (NFL),
+then scored once on 2026-27 (NBA, 403 games) or weeks 13-16 (NFL), paired and clustered by game. Registry rows dated 2026-12-31.
+
+| Test | Result on held-out games | Decision |
+|---|---|---|
+| NBA: shrink rates toward the player's own last-season rate (150 minutes of weight; 60/150/400 tried on 2025-26) | −0.0024 log loss per prop after the correction layer [−0.0032, −0.0015]; all four stats better | **adopted** (largest single gain since the correction layer) |
+| NBA: role-based minutes (minutes from games started / off the bench) | +0.0003 [−0.0002, +0.0007] | not kept |
+| NFL: rushing spread measured per carry (rush_k 0.59) | +0.0016 [+0.0005, +0.0028]: worse | not kept: carries in one game move together |
+| NFL: player-history correction | +0.0002 [−0.0010, +0.0014] | not kept: the raw NFL model is already calibrated |
+| Threes: opponent's 3PA allowed | −0.0002 [−0.0011, +0.0008] | not kept |
+| Threes: own last-season 3PA rate and 3P% | +0.0003 [−0.0006, +0.0014] | not kept (won on 2025-26 only) |
+
+What the NFL tests also showed: in the 15-30% band where the long-shot list lives, the model said 21.7% and 21.0% happened
+(weeks 13-16), so the long-shot list's hot run (12 of 24) is not a sign the model underprices long shots.
+After adoption the backtest baseline (`full`) was regenerated with the prior and the correction layer refit on it.

@@ -111,3 +111,12 @@ NFL: RC receptions, RY receiving yards, RU rushing yards, TD anytime TD).
 ## Limits (from the build prompt)
 money gate (40+ priced games, game-clustered tests; approved Dec 26) · 60+ night backtest · bet only at 5%+ edge · quarter Kelly,
 2% cap per game · 5% per day · no parlays unless every leg qualifies alone · ask before changing staking or adding a sport.
+
+## Dec 31 refinement (model v8)
+NBA rates now shrink toward each player's **own last-season rate** (150 minutes of weight) instead of the league average;
+rookies keep the league prior. Chosen on 2025-26, confirmed on 403 held-out 2026-27 games after the correction layer:
+-0.0024 log loss per prop [-0.0032, -0.0015], better on points, rebounds, assists and double-doubles. `run_daily.py`
+loads last season's box scores for this automatically. Five other candidates were tested the same way and not kept
+(role-based minutes, NFL rushing spread, NFL player-history correction, threes opponent factor, threes own prior):
+see `docs/EVALUATION.md` and `data/backtests/registry.csv`. The correction layer was refit on the new baseline
+(assists now use v1: v2 no longer beat it).
