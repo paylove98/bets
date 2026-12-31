@@ -1,0 +1,8 @@
+pred_id,created_at,sport,game_date,game,tip,player,team,market,threshold,model_p,price,price_time,implied,market_p,blend_p,edge,price_to_beat,stake,list,model_version,result,actual,graded_at,close_price,close_time,clv
+nfl|2026-12-31|zayflowers|rec|5|receptions_call|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Zay Flowers,BAL,rec,5,0.64405,,,,,,,+1434,,receptions_call,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|jamarrchase|rec|5|receptions_call|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Ja'Marr Chase,CIN,rec,5,0.56245,,,,,,,+2513,,receptions_call,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|jakobilane|rec|4|receptions_sleeper|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Ja'Kobi Lane,BAL,rec,4,0.3918,,,,,,,,,receptions_sleeper,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|justicehill|rush|60|long_shot|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Justice Hill,BAL,rush,60,0.2297,,,,,,,,,long_shot,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|zayflowers|ryd|110|long_shot|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Zay Flowers,BAL,ryd,110,0.2266,,,,,,,,,long_shot,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|teehiggins|td|1|td_sleeper|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Tee Higgins,CIN,td,1,0.28935,,,,,,,,,td_sleeper,nfl-v7.2,pending,,,,,
+nfl|2026-12-31|derrickhenry|td|1|td_most_likely|,2026-12-31T15:37:01Z,nfl,2026-12-31,BAL @ CIN,20:15,Derrick Henry,BAL,td,1,0.55615,,,,,,,+2622,,td_most_likely,nfl-v7.2,pending,,,,,

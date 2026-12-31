@@ -1,0 +1,17 @@
+[
+ {
+  "game": "BAL @ CIN",
+  "time": "20:15",
+  "away": 21.7526,
+  "home": 26.2964,
+  "home_win": 0.6455,
+  "total": 48.049,
+  "home_margin_line": 11.5,
+  "line_total": 51.5,
+  "p_over": 0.3646,
+  "qbs": {
+   "BAL": "Jacoby Brissett",
+   "CIN": "Joe Burrow"
+  }
+ }
+]
