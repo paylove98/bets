@@ -120,3 +120,8 @@ loads last season's box scores for this automatically. Five other candidates wer
 (role-based minutes, NFL rushing spread, NFL player-history correction, threes opponent factor, threes own prior):
 see `docs/EVALUATION.md` and `data/backtests/registry.csv`. The correction layer was refit on the new baseline
 (assists now use v1: v2 no longer beat it).
+
+## Roster moves (Jan 1)
+`data/roster_moves.json` lists trades the box scores don't show yet. From the move date, `run_daily.py` marks the player
+out for his old team until he has played for the new one. Added after the Jan 1 first pass picked Anthony Davis
+(traded WSH -> GS on Dec 29) for Washington; caught and re-run before the board was published.

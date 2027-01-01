@@ -105,7 +105,19 @@ def main():
     n = predlog.grade(nba_box=pd.read_csv(paths['box'], low_memory=False)); print('graded', n)
     params, note = weekly_refit('nba', a.date); print('blend', params, note)
     A, B, W = params['A'], params['B'], params['W']
-    R = project(a.date, json.load(open(a.lineups)), json.loads(a.spreads), b, t)
+    lineups = json.load(open(a.lineups))
+    # trades the box scores don't show yet (data/roster_moves.json): out for the old team until he plays for the new one
+    mv = DATA / 'roster_moves.json'
+    if mv.exists():
+        for m in json.load(open(mv))['moves']:
+            if a.date < m['date']: continue
+            k = M.norm(m['player']); mine = b[(b.key == k) & (b.game_date < a.date)]
+            if len(mine) and mine.sort_values('game_date').team_abbreviation.iloc[-1] != m['from']: continue   # already played for the new team
+            for g in lineups:
+                for tm, lst in zip(g['teams'], g['lists']):
+                    if RW.get(tm, tm) == m['from'] and all(M.norm(x[0]) != k for x in lst):
+                        lst.append([m['player'], 'Out', f"traded to {m['to']} {m['date']}"]); print('roster move applied:', m['player'], 'out for', m['from'])
+    R = project(a.date, lineups, json.loads(a.spreads), b, t)
     cw = DATA / 'backtests' / 'nba_correction.json'
     if cw.exists():   # correction layer (kept because it improved held-out log loss; see docs/BACKTEST.md)
         R = correction.correct_frame(R, json.load(open(cw))['weights_live'])

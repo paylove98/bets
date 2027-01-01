@@ -1,0 +1,7 @@
+{"_about": "Trades and signings the box scores don't show yet. From the move date on, the player is treated as out for his OLD team until he has played a game for the new one (then the box scores take over). Applied by scripts/run_daily.py.",
+ "moves": [
+  {"player": "Anthony Davis", "from": "WSH", "to": "GS", "date": "2026-12-29"},
+  {"player": "Draymond Green", "from": "GS", "to": "WSH", "date": "2026-12-29"},
+  {"player": "Kristaps Porzingis", "from": "GS", "to": "WSH", "date": "2026-12-29"},
+  {"player": "Moses Moody", "from": "GS", "to": "WSH", "date": "2026-12-29"}
+ ]}

@@ -1,0 +1,594 @@
+[
+ {
+  "teams": [
+   "SAS",
+   "WAS"
+  ],
+  "lists": [
+   [
+    [
+     "Dylan Harper",
+     "",
+     ""
+    ],
+    [
+     "Stephon Castle",
+     "",
+     ""
+    ],
+    [
+     "Julian Champagnie",
+     "",
+     ""
+    ],
+    [
+     "Devin Vassell",
+     "",
+     ""
+    ],
+    [
+     "Victor Wembanyama",
+     "",
+     ""
+    ],
+    [
+     "Keldon Johnson",
+     "Ques",
+     ""
+    ],
+    [
+     "De'Aaron Fox",
+     "Out",
+     ""
+    ],
+    [
+     "Jayden Quaintance",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Trae Young",
+     "",
+     ""
+    ],
+    [
+     "Tre Johnson",
+     "",
+     ""
+    ],
+    [
+     "AJ Dybantsa",
+     "",
+     ""
+    ],
+    [
+     "Will Riley",
+     "Ques",
+     ""
+    ],
+    [
+     "Alex Sarr",
+     "Ques",
+     ""
+    ],
+    [
+     "Justin Champagnie",
+     "Out",
+     ""
+    ],
+    [
+     "Kyshawn George",
+     "Out",
+     ""
+    ],
+    [
+     "Draymond Green",
+     "Out",
+     ""
+    ],
+    [
+     "Moses Moody",
+     "Out",
+     ""
+    ],
+    [
+     "Kristaps Porzingis",
+     "Out",
+     ""
+    ],
+    [
+     "Jamir Watkins",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "ORL",
+   "DET"
+  ],
+  "lists": [
+   [
+    [
+     "Jalen Suggs",
+     "",
+     ""
+    ],
+    [
+     "Desmond Bane",
+     "",
+     ""
+    ],
+    [
+     "Tristan da Silva",
+     "",
+     ""
+    ],
+    [
+     "Wendell Carter Jr.",
+     "",
+     ""
+    ],
+    [
+     "Nikola Vucevic",
+     "",
+     ""
+    ],
+    [
+     "Goga Bitadze",
+     "OFS",
+     ""
+    ],
+    [
+     "Paolo Banchero",
+     "Out",
+     ""
+    ],
+    [
+     "Jonathan Isaac",
+     "Out",
+     ""
+    ],
+    [
+     "Izaiyah Nelson",
+     "Out",
+     ""
+    ],
+    [
+     "Noah Penda",
+     "Out",
+     ""
+    ],
+    [
+     "Franz Wagner",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Daniss Jenkins",
+     "",
+     ""
+    ],
+    [
+     "Isaiah Joe",
+     "",
+     ""
+    ],
+    [
+     "Duncan Robinson",
+     "",
+     ""
+    ],
+    [
+     "Ausar Thompson",
+     "",
+     ""
+    ],
+    [
+     "Jalen Duren",
+     "",
+     ""
+    ],
+    [
+     "John Collins",
+     "Out",
+     ""
+    ],
+    [
+     "Cade Cunningham",
+     "Out",
+     ""
+    ],
+    [
+     "Taurean Prince",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "LAC",
+   "TOR"
+  ],
+  "lists": [
+   [
+    [
+     "Darius Garland",
+     "",
+     ""
+    ],
+    [
+     "Brandon Ingram",
+     "",
+     ""
+    ],
+    [
+     "Kobe Sanders",
+     "",
+     ""
+    ],
+    [
+     "Aaron Gordon",
+     "",
+     ""
+    ],
+    [
+     "Brook Lopez",
+     "",
+     ""
+    ],
+    [
+     "Baba Miller",
+     "Ques",
+     ""
+    ],
+    [
+     "Bradley Beal",
+     "Out",
+     ""
+    ],
+    [
+     "Jordan Miller",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Immanuel Quickley",
+     "Ques",
+     ""
+    ],
+    [
+     "Ja'Kobe Walter",
+     "",
+     ""
+    ],
+    [
+     "RJ Barrett",
+     "",
+     ""
+    ],
+    [
+     "Collin Murray-Boyles",
+     "",
+     ""
+    ],
+    [
+     "Jakob Poeltl",
+     "Ques",
+     ""
+    ],
+    [
+     "Scottie Barnes",
+     "Out",
+     ""
+    ],
+    [
+     "Trayce Jackson-Davis",
+     "Out",
+     ""
+    ],
+    [
+     "Kawhi Leonard",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "PHI",
+   "MIL"
+  ],
+  "lists": [
+   [
+    [
+     "Tyrese Maxey",
+     "",
+     ""
+    ],
+    [
+     "VJ Edgecombe",
+     "Ques",
+     ""
+    ],
+    [
+     "Jaylen Brown",
+     "",
+     ""
+    ],
+    [
+     "LeBron James",
+     "",
+     ""
+    ],
+    [
+     "Joel Embiid",
+     "",
+     ""
+    ],
+    [
+     "Ariel Hukporti",
+     "OFS",
+     ""
+    ],
+    [
+     "Kentavious Caldwell-Pope",
+     "Ques",
+     ""
+    ]
+   ],
+   [
+    [
+     "Ryan Rollins",
+     "Ques",
+     ""
+    ],
+    [
+     "Tyler Herro",
+     "",
+     ""
+    ],
+    [
+     "AJ Green",
+     "",
+     ""
+    ],
+    [
+     "Kyle Kuzma",
+     "Ques",
+     ""
+    ],
+    [
+     "Kel'el Ware",
+     "",
+     ""
+    ],
+    [
+     "Jaime Jaquez Jr.",
+     "Out",
+     ""
+    ],
+    [
+     "Myles Turner",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "DAL",
+   "HOU"
+  ],
+  "lists": [
+   [
+    [
+     "Walter Clayton Jr.",
+     "",
+     ""
+    ],
+    [
+     "Max Christie",
+     "",
+     ""
+    ],
+    [
+     "Zaccharie Risacher",
+     "",
+     ""
+    ],
+    [
+     "Morez Johnson Jr.",
+     "",
+     ""
+    ],
+    [
+     "Santi Aldama",
+     "",
+     ""
+    ],
+    [
+     "Cooper Flagg",
+     "Doubt",
+     ""
+    ],
+    [
+     "Daniel Gafford",
+     "Doubt",
+     ""
+    ],
+    [
+     "Caleb Martin",
+     "Doubt",
+     ""
+    ],
+    [
+     "Jett Howard",
+     "Out",
+     ""
+    ],
+    [
+     "Kyrie Irving",
+     "Out",
+     ""
+    ],
+    [
+     "Tobi Lawal",
+     "Out",
+     ""
+    ],
+    [
+     "Dereck Lively",
+     "Out",
+     ""
+    ],
+    [
+     "P.J. Washington",
+     "Out",
+     ""
+    ]
+   ],
+   [
+    [
+     "Fred VanVleet",
+     "",
+     ""
+    ],
+    [
+     "Amen Thompson",
+     "",
+     ""
+    ],
+    [
+     "Kevin Durant",
+     "",
+     ""
+    ],
+    [
+     "Jabari Smith Jr.",
+     "",
+     ""
+    ],
+    [
+     "Alperen Sengun",
+     "",
+     ""
+    ],
+    [
+     "Tari Eason",
+     "Ques",
+     ""
+    ]
+   ]
+  ]
+ },
+ {
+  "teams": [
+   "BOS",
+   "UTA"
+  ],
+  "lists": [
+   [
+    [
+     "Derrick White",
+     "",
+     ""
+    ],
+    [
+     "Jordan Walsh",
+     "",
+     ""
+    ],
+    [
+     "Jayson Tatum",
+     "Ques",
+     ""
+    ],
+    [
+     "Paul George",
+     "",
+     ""
+    ],
+    [
+     "Neemias Queta",
+     "",
+     ""
+    ],
+    [
+     "Devin Carter",
+     "Doubt",
+     ""
+    ],
+    [
+     "Mitchell Robinson",
+     "Ques",
+     ""
+    ]
+   ],
+   [
+    [
+     "Keyonte George",
+     "",
+     ""
+    ],
+    [
+     "Svi Mykhailiuk",
+     "",
+     ""
+    ],
+    [
+     "Lauri Markkanen",
+     "",
+     ""
+    ],
+    [
+     "Jaren Jackson Jr.",
+     "",
+     ""
+    ],
+    [
+     "Mo Bamba",
+     "",
+     ""
+    ],
+    [
+     "Ace Bailey",
+     "Out",
+     ""
+    ],
+    [
+     "Josh Green",
+     "Out",
+     ""
+    ],
+    [
+     "Jaxson Hayes",
+     "Out",
+     ""
+    ],
+    [
+     "Jusuf Nurkic",
+     "Out",
+     ""
+    ],
+    [
+     "Darryn Peterson",
+     "Out",
+     ""
+    ]
+   ]
+  ]
+ }
+]
