@@ -13,8 +13,8 @@ paired and clustered by game, logged in `data/backtests/registry.csv`, Holm-corr
 
 ## Queue
 1. **Captured bet365 prices** (not a model change; the biggest gap). Every priced game is a real test against the book.
-2. **NBA minutes: last-season minutes as a prior** for players with few games this season (same idea that won for rates).
-3. **NBA minutes: rest days** (3+ days off, and the size of the back-to-back cut, now fixed at 0.97).
+2. ~~NBA minutes: last-season minutes as a prior~~ (tested Jan 2, not kept) for players with few games this season (same idea that won for rates).
+3. ~~NBA minutes: rest days~~ (back-to-back cut re-tested Jan 2: keep it) (3+ days off, and the size of the back-to-back cut, now fixed at 0.97).
 4. **NBA double-doubles: a threshold-aware correction** like the one points and rebounds use.
 5. **NBA blowout rule**: the live run trims starters' minutes in lopsided games, but it has never been backtested
    because historical spreads are not in the data. Test it if historical lines can be sourced.
@@ -24,6 +24,15 @@ paired and clustered by game, logged in `data/backtests/registry.csv`, Holm-corr
    docs/NFL_SIM_PLAN.md step 0). Affects the game reports, not the prop picks.
 9. **NFL backup quarterbacks**: use the starting QB's own history when he has one (Brissett, Willis, Beck...).
 
+## Added Jan 2
+10. **NFL snap share on targets only** (not carries): catches improved by -0.00104 in the Jan 2 test while yards got
+    worse. Chosen after seeing that result, so it must be scored on new games only (weeks 17-18 and next season).
+11. **A weather source** for the NFL (wind 20+ mph cuts passing sharply in the published studies), since nflverse
+    has wind for under a fifth of this season's games.
+12. **Player-specific spread** for NBA points (some players are streakier than the league-wide setting assumes).
+
 ## Done (most recent first)
+- Jan 2: seven tests (home court, positional matchups both sports, minutes prior, back-to-back, snap trend, aDOT):
+  none kept. Pick reasons added.
 - Dec 31: own last-season prior (adopted, model v8); five other candidates rejected (see registry).
 - Dec 26: correction v2 and threes model adopted; evaluation overhaul; new money gate.

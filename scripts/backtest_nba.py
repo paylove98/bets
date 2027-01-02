@@ -9,6 +9,8 @@ CONFIGS = {'full': {}, 'no_prior': {'k_prior': 0.0}, 'v6': {'game_sd': 0.0, 'tea
            'whole_game': {'game_sd': 0.04, 'team_sd': 0.04}, 'whole_game_small': {'game_sd': 0.025, 'team_sd': 0.025}, 'whole_game_large': {'game_sd': 0.06, 'team_sd': 0.06}, 'whole_game_xl': {'game_sd': 0.08, 'team_sd': 0.08}, 'combo': {'game_sd': 0.06, 'team_sd': 0.06, 'absorb': 0.8}, 'wg10': {'game_sd': 0.10, 'team_sd': 0.10, 'absorb': 0.8}, 'wg12': {'game_sd': 0.12, 'team_sd': 0.12, 'absorb': 0.8},
            'disp_low': {'r_pts': 11.0, 'r_reb': 7.0, 'r_ast': 5.5}, 'disp_high': {'r_pts': 18.0, 'r_reb': 12.0, 'r_ast': 9.0}, 'min_sd_16': {'min_sd': 0.16}, 'min_sd_10': {'min_sd': 0.10}, 'recent_5': {'recent_games': 5}, 'recent_2': {'recent_games': 2}, 'absorb_04': {'absorb': 0.4}, 'absorb_08': {'absorb': 0.8}, 'min_decay_07': {'min_decay': 0.7}, 'min_decay_09': {'min_decay': 0.9},
            # Dec 31 batch (chosen on 2025-26, confirmed on 2026-27)
+           # Jan 2 batch (settings fixed in advance; decision = corrected 2026-27)
+           'minprior': {'min_prior': 4.0}, 'no_b2b': {'b2b': 1.0}, 'home': {'home_adv': 0.015}, 'posopp': {'pos_opp': 15.0},
            'prior60': {'k_prior': 60.0}, 'prior150': {'k_prior': 150.0}, 'prior400': {'k_prior': 400.0}, 'role_min': {'role_min': True}}
 PREV = {'2025-26': RAW / 'nba/player_box_2025.csv', '2026-27': RAW / 'nba/player_box_2026.csv'}
 WINDOWS = [('2025-26', RAW / 'nba/player_box_2026.csv', RAW / 'nba/team_box_2026.csv', '2025-11-15', '2026-04-12'),

@@ -10,7 +10,9 @@ TAG = None
 if len(sys.argv) > 1 and sys.argv[1].startswith('cfg:'):
     # Dec 31: named settings, e.g. cfg:rush059 or cfg:base; per-row predictions saved for paired, game-clustered tests
     TAG = sys.argv[1][4:]
-    M.P.update({'base': {}, 'rush059': {'rush_k': 0.59}}[TAG])
+    M.P.update({'base': {}, 'rush059': {'rush_k': 0.59}, 'snap05': {'snap_g': 0.5}, 'adot05': {'adot_g': 0.5}, 'posopp6': {'pos_opp_t': 6.0}}[TAG])
+    if M.P['snap_g'] > 0:
+        from propmodel.config import RAW; M.set_snaps(RAW / 'nfl/extra/snap_counts_2026.csv')
 else:
     if len(sys.argv) > 1: M.P['share_total'] = float(sys.argv[1])
     if len(sys.argv) > 2: M.P['renorm'] = sys.argv[2] != 'old'; M.P['rb_carries'] = sys.argv[2] == 'rbcar'

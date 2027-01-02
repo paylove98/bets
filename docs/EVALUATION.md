@@ -105,3 +105,26 @@ then scored once on 2026-27 (NBA, 403 games) or weeks 13-16 (NFL), paired and cl
 What the NFL tests also showed: in the 15-30% band where the long-shot list lives, the model said 21.7% and 21.0% happened
 (weeks 13-16), so the long-shot list's hot run (12 of 24) is not a sign the model underprices long shots.
 After adoption the backtest baseline (`full`) was regenerated with the prior and the correction layer refit on it.
+
+## Jan 2 round: new sources (seven tests, one batch, settings fixed in advance)
+New data reached this round: nflverse snap counts (2025-26, weekly), FTN charting and PFR advanced receiving
+(2026), play-by-play air yards. Not reachable: NextGen Stats and route participation for 2026 (not published in
+nflverse releases). Wind: nflverse records it for only 45 of 240 games this season, so the wind test could not run.
+
+| Test | Held-out result (log loss per prop; negative = better) | Decision |
+|---|---|---|
+| NBA home-court boost | +0.00003 [−0.00016, +0.00023] | not kept |
+| NBA positional matchups (guard/forward/centre split of the opponent factor) | +0.00065 [+0.00002, +0.00128]: worse | not kept |
+| NBA last-season minutes as a prior | +0.00023 [−0.00037, +0.00082] | not kept |
+| NBA remove the back-to-back cut | −0.00006 [−0.00018, +0.00005]; 2025-26 says keep the cut | not kept |
+| NFL snap-share trend (new source) | +0.00050 [−0.00053, +0.00161] (catches −0.00104, yards worse) | not kept |
+| NFL aDOT-based yards per catch | +0.00014 [−0.00006, +0.00037] | not kept |
+| NFL positional matchups | +0.00021 [−0.00039, +0.00079] | not kept |
+
+Reading: the signals the betting public talks about most (matchups by position, home court, snap trends) add
+nothing measurable on top of what the model already uses. That matches the research: target share already explains
+much of next week's target share, and positional defence splits are mostly noise at this sample size.
+
+Pick reasons (added): `propmodel/reasons.py` writes short notes for every pick from the inputs the model actually
+uses (minutes change, blowout trimming, opponent allowances of 3%+, pace, last season's rate, target share, game
+script, quarterback, and where the line sits against the middle). A note never comes from a signal that lost a test.

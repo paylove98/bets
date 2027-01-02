@@ -125,3 +125,9 @@ see `docs/EVALUATION.md` and `data/backtests/registry.csv`. The correction layer
 `data/roster_moves.json` lists trades the box scores don't show yet. From the move date, `run_daily.py` marks the player
 out for his old team until he has played for the new one. Added after the Jan 1 first pass picked Anthony Davis
 (traded WSH -> GS on Dec 29) for Washington; caught and re-run before the board was published.
+
+## Pick reasons (Jan 2)
+Each pick in the sheet now carries a "why" column written by `propmodel/reasons.py` from the model's own inputs
+(minutes change, blowout trimming, opponent allowances, pace, last season's rate, target share, game script, QB,
+line vs middle). Jan 2 also tested seven new signals, including new nflverse data (snap counts, air yards); none
+beat the current model, so none are live (docs/EVALUATION.md).

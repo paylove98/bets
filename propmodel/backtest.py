@@ -44,7 +44,8 @@ def run(b, t, start, end, settings=None, n=3000):
                 for tm in teams:
                     opp = [x for x in teams if x != tm][0]; act = g[g.team == tm]
                     a = M.project_team(b, tm, opp, d, tabs, active=act.athlete_display_name.tolist(),
-                                       starters=act[act.starter == True].athlete_display_name.tolist(), b2b=tm in pp)
+                                       starters=act[act.starter == True].athlete_display_name.tolist(), b2b=tm in pp,
+                                       home=(act.home_away.iloc[0] == 'home') if 'home_away' in act else None)
                     if a.empty: continue
                     both.append(a.merge(act[['key', 'points', 'rebounds', 'assists', 'minutes']].rename(columns={'minutes': 'act_min'}), on='key'))
                 if not both: continue

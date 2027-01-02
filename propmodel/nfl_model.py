@@ -6,7 +6,15 @@ import numpy as np, pandas as pd, re
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', str(s).lower()))
 P = dict(dec=0.80, k_share=25.0, k_cr=30.0, k_ypr=25.0, k_ypc=60.0, k_opp=6.0, tgt_sd=6.5, car_sd=5.0,
          conc_t=30.0, conc_c=18.0, rec_shape=1.5, rush_k=0.35, spread_t=-0.30, spread_c=0.45, td_per_pt=0.105, share_total=0.97, renorm=True, rb_carries=False,
-         script_t=3.0, script_c=2.5)
+         script_t=3.0, script_c=2.5,
+         snap_g=0.0,     # Jan 2 test: >0 scales target/carry shares by (last snap share / recent average)^g (nflverse snap counts)
+         adot_g=0.0,     # Jan 2 test: >0 yards-per-catch prior = position prior x (player aDOT / position aDOT)^g
+         pos_opp_t=0.0)  # Jan 2 test: >0 target shares x what the opponent allows to that position (k = pseudo-games)
+SNAPS = {}   # (team, week, key) -> offense snap share; set by set_snaps()
+
+def set_snaps(snap_csv):
+    s = pd.read_csv(snap_csv); s = s[s.game_type == 'REG']
+    SNAPS.clear(); SNAPS.update({(t, int(w), norm(n)): float(p) for t, w, n, p in zip(s.team, s.week, s.player, s.offense_pct)})
 CR0 = {'WR': .63, 'TE': .72, 'RB': .78, 'FB': .75, 'QB': .6}
 YPR0 = {'WR': 12.5, 'TE': 10.2, 'RB': 7.6, 'FB': 7.0, 'QB': 8.0}
 
@@ -14,7 +22,7 @@ def load(paths):
     f = pd.read_csv(paths['week'], low_memory=False)
     f = f[f.season_type == 'REG'].copy(); f['key'] = f.player_display_name.map(norm)
     pbp = pd.read_parquet(paths['pbp'], columns=['game_id', 'week', 'posteam', 'defteam', 'yardline_100', 'play_type',
-                          'receiver_player_name', 'receiver_player_id', 'rusher_player_id', 'pass_attempt', 'rush_attempt', 'two_point_attempt'])
+                          'receiver_player_name', 'receiver_player_id', 'rusher_player_id', 'pass_attempt', 'rush_attempt', 'two_point_attempt', 'air_yards'])
     return f, pbp
 
 def team_week(f):
@@ -35,7 +43,15 @@ def team_inputs(f, tw, team, opp, before_week):
                cr=1 + s * ((o.rec.sum() / o.tgt.sum()) / lg['cr'] - 1), ypr=1 + s * ((o.ryd.sum() / o.rec.sum()) / lg['ypr'] - 1),
                ypc=1 + s * ((o.rush.sum() / o.car.sum()) / lg['ypc'] - 1))
     ptd_share = h.ptd.sum() / max(1, (h.ptd.sum() + h.rtd.sum()))
-    return dict(tgt=wmean(h.tgt, w), car=wmean(h.car, w), fac=fac, ptd_share=ptd_share, lg=lg)
+    fac_pos = {}
+    if P['pos_opp_t'] > 0:
+        x = f[(f.week < before_week) & f.position.isin(['WR', 'TE', 'RB'])]
+        lgs = x.groupby('position').targets.sum() / x.targets.sum()
+        xo = x[x.opponent_team == opp]; ngm = xo.week.nunique(); sw = ngm / (ngm + P['pos_opp_t'])
+        if len(xo) and xo.targets.sum() > 0:
+            os_ = xo.groupby('position').targets.sum() / xo.targets.sum()
+            fac_pos = {pp: 1 + sw * (float(os_.get(pp, 0)) / float(lgs[pp]) - 1) for pp in lgs.index}
+    return dict(tgt=wmean(h.tgt, w), car=wmean(h.car, w), fac=fac, ptd_share=ptd_share, lg=lg, fac_pos=fac_pos)
 
 def player_table(f, pbp, team, before_week, out_keys):
     h = f[(f.team == team) & (f.week < before_week)]
@@ -44,6 +60,14 @@ def player_table(f, pbp, team, before_week, out_keys):
     rz = pbp[(pbp.posteam == team) & (pbp.week < before_week) & (pbp.yardline_100 <= 20) & (pbp.two_point_attempt != 1)]
     rz_t = rz[rz.pass_attempt == 1].groupby('receiver_player_id').size(); rz_c = rz[rz.rush_attempt == 1].groupby('rusher_player_id').size()
     rzT = max(1, int((rz.pass_attempt == 1).sum())); rzC = max(1, int((rz.rush_attempt == 1).sum()))
+    adot, adot_pos = {}, {}
+    if P['adot_g'] > 0 and 'air_yards' in pbp:
+        pa = pbp[(pbp.week < before_week) & (pbp.pass_attempt == 1) & pbp.receiver_player_id.notna() & pbp.air_yards.notna() & (pbp.two_point_attempt != 1)]
+        posmap = f.drop_duplicates('player_id').set_index('player_id').position
+        pa = pa.assign(pos=pa.receiver_player_id.map(posmap))
+        adot_pos = pa.groupby('pos').air_yards.mean().to_dict()
+        mine = pa[pa.posteam == team].groupby('receiver_player_id').air_yards.agg(['sum', 'size'])
+        adot = {i: (r['sum'], r['size']) for i, r in mine.iterrows()}
     rows = []
     for (pid, key), g in h.groupby(['player_id', 'key']):
         pos = g.position.iloc[0]
@@ -56,9 +80,19 @@ def player_table(f, pbp, team, before_week, out_keys):
         sh_c = (car + P['k_share'] * 0.02) / ((w * C).sum() + P['k_share'])
         R = g.receptions.fillna(0).sum(); Tt = g.targets.fillna(0).sum(); Y = g.receiving_yards.fillna(0).sum()
         cr = (R + P['k_cr'] * CR0.get(pos, .65)) / (Tt + P['k_cr'])
-        ypr = (Y + P['k_ypr'] * YPR0.get(pos, 10)) / (R + P['k_ypr'])
+        y0 = YPR0.get(pos, 10)
+        if P['adot_g'] > 0 and pos in adot_pos and adot_pos[pos] > 0:
+            sA, nA = adot.get(pid, (0.0, 0)); ad = (sA + 30 * adot_pos[pos]) / (nA + 30)
+            y0 = y0 * float(np.clip(ad / adot_pos[pos], 0.4, 2.5)) ** P['adot_g']
+        ypr = (Y + P['k_ypr'] * y0) / (R + P['k_ypr'])
         Cc = g.carries.fillna(0).sum(); RY = g.rushing_yards.fillna(0).sum()
         ypc = (RY + P['k_ypc'] * 4.2) / (Cc + P['k_ypc'])
+        if P['snap_g'] > 0 and SNAPS:
+            sv = [(i, SNAPS[(team, int(x), key)]) for i, x in enumerate(weeks) if (team, int(x), key) in SNAPS]
+            if len(sv) >= 3:
+                ws = P['dec'] ** np.array([i for i, _ in sv]); vv = np.array([v for _, v in sv]); s_ew = float((ws * vv).sum() / ws.sum())
+                if s_ew >= 0.10:
+                    fs = float(np.clip((vv[0] / s_ew) ** P['snap_g'], 0.67, 1.5)); sh_t *= fs; sh_c *= fs
         n_rz = len(set(wk))
         rows.append(dict(pid=pid, key=key, name=g.player_display_name.iloc[0], team=team, pos=pos, sh_t=sh_t, sh_c=sh_c, cr=cr, ypr=ypr, ypc=ypc,
                          rz_t=(rz_t.get(pid, 0) + 1) / (rzT + 10), rz_c=(rz_c.get(pid, 0) + 0.5) / (rzC + 10),
@@ -81,6 +115,8 @@ def simulate(pl, ti, spread_for, implied_pts, n=20000, seed=11, qb_backup=False,
         Tn = np.maximum(12, np.round(rng.normal(mu_t, P['tgt_sd'], n))).astype(int)
         Cn = np.maximum(8, np.round(rng.normal(mu_c, P['car_sd'], n))).astype(int)
     st = pl.sh_t.values.copy(); sc = pl.sh_c.values.copy()
+    if P['pos_opp_t'] > 0 and ti.get('fac_pos') and 'pos' in pl:
+        st = st * pl.pos.map(ti['fac_pos']).fillna(1.0).values
     # renormalise the active players' shares (an injured starter's share goes to the players who are left;
     # before Dec 23 2026 it went to an unallocated 'other' bucket, which made projections run low)
     if P['renorm']:

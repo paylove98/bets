@@ -11,7 +11,10 @@ P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.8, cap=40
          game_sd=0.10, team_sd=0.10,
          k_prior=150.0,      # Dec 31: shrink rates toward the player's OWN last-season rate (150 minutes of weight); rookies keep the league prior.
                              # Chosen on 2025-26 from (60, 150, 400); held-out 2026-27 after the correction layer: -0.0024 log loss [-0.0032, -0.0015], 403 games
-         role_min=False)     # Dec 31 test, NOT kept: minutes from games in tonight's role (no better on either season)
+         role_min=False,     # Dec 31 test, NOT kept: minutes from games in tonight's role (no better on either season)
+         min_prior=0.0,      # Jan 2 test: >0 blends last season's minutes per game into base minutes (pseudo-games) for players with few games
+         home_adv=0.0,       # Jan 2 test: >0 home players x(1+h) points, x(1+2h/3) reb/ast; away the reverse
+         pos_opp=0.0)        # Jan 2 test: >0 redistributes the opponent factor by position group (guards/forwards/centres), k = pseudo-games
 PRIOR = {}   # key -> last-season per-minute rates, set by set_prior(); empty = league prior for everyone
 
 def set_prior(prev_box):
@@ -23,6 +26,29 @@ def set_prior(prev_box):
     for key, g in h.groupby('key'):
         m = float(g.minutes.sum())
         PRIOR[key] = {s: (float(g[s].sum()) + P['k_rate'] * lg[s] * pos_mult(g, s)) / (m + P['k_rate']) for s in lg}
+        PRIOR[key]['mpg'] = m / len(g)
+
+GROUP = {'PG': 'G', 'SG': 'G', 'G': 'G', 'SF': 'F', 'PF': 'F', 'F': 'F', 'GF': 'F', 'C': 'C', 'FC': 'C', 'CF': 'C'}
+_POS_CACHE = {}
+
+def pos_tables(b, asof):
+    """For each defence: how the production it allows is split across guards/forwards/centres, relative to the league
+    split, shrunk to 1 with P['pos_opp'] pseudo-games. Multiplies the team-level opponent factor (team totals unchanged)."""
+    ck = (asof, P['pos_opp'], len(b))
+    if ck in _POS_CACHE: return _POS_CACHE[ck]
+    h = b[(b.game_date < asof) & (b.minutes > 0)].copy()
+    h['grp'] = h.athlete_position_abbreviation.map(GROUP).fillna('F')
+    h['defense'] = h.opponent_team_abbreviation
+    S = ['points', 'rebounds', 'assists']
+    tot = h.groupby('defense')[S].sum(); grp = h.groupby(['defense', 'grp'])[S].sum(); ng = h.groupby('defense').game_id.nunique()
+    lg = h.groupby('grp')[S].sum() / h[S].sum()
+    out = {}
+    for (d, gname), r in grp.iterrows():
+        w = ng[d] / (ng[d] + P['pos_opp'])
+        out[(d, gname)] = {k: 1 + w * ((r[c] / tot.loc[d, c]) / lg.loc[gname, c] - 1) for k, c in zip(['pts', 'reb', 'ast'], S)}
+    if len(_POS_CACHE) > 400: _POS_CACHE.clear()
+    _POS_CACHE[ck] = out
+    return out
    # Dec 23 backtest: shared game factors 0.10 and absorb 0.8 beat the old model in both seasons
 
 def load(box_path, team_path):
@@ -89,7 +115,7 @@ def pos_mult(g, s):
     return {'points': {'G': 1.0, 'F': 0.97, 'C': 0.95}, 'rebounds': {'G': 0.65, 'F': 1.05, 'C': 1.55},
             'assists': {'G': 1.55, 'F': 0.8, 'C': 0.7}}[s].get(p[:1] if p else 'F', 1.0)
 
-def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b=False, spread=None):
+def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b=False, spread=None, home=None):
     """out: names ruled out; active: if given, the exact set of names who play (backtest); starters: confirmed starters."""
     d = player_base(b, team, asof)
     if d.empty: return d
@@ -118,6 +144,10 @@ def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b
         a['min'] = np.minimum(a.base_min + P['absorb'] * resid * w, P['cap'])
     else:
         a['min'] = a.base_min * (240.0 / a.base_min.sum()) ** 0.6
+    if P['min_prior'] > 0 and PRIOR:
+        pm = a.key.map(lambda k: PRIOR.get(k, {}).get('mpg', np.nan)); m = pm.notna() & (a.gp < 15)
+        K = P['min_prior']
+        a.loc[m, 'min'] = np.minimum((a.loc[m, 'gp'] * a.loc[m, 'min'] + K * pm[m]) / (a.loc[m, 'gp'] + K), P['cap'])
     if b2b: a['min'] *= P['b2b']
     if spread is not None and P['use_blowout']:
         st_mask = a.key.isin(stk)
@@ -131,6 +161,13 @@ def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b
     a['mu_pts'] = a['min'] * a.r_points * f['pts'] * pace * bump
     a['mu_reb'] = a['min'] * a.r_rebounds * f['reb'] * pace
     a['mu_ast'] = a['min'] * a.r_assists * f['ast'] * pace * (1 + 0.5 * (bump - 1))
+    if P['pos_opp'] > 0 and P['use_opp']:
+        pt = pos_tables(b, asof); grp = a.pos.map(GROUP).fillna('F')
+        for st in ('pts', 'reb', 'ast'):
+            a[f'mu_{st}'] = a[f'mu_{st}'] * np.array([pt.get((opp, g_), {}).get(st, 1.0) for g_ in grp])
+    if P['home_adv'] > 0 and home is not None:
+        sg = 1 if home else -1; h = P['home_adv']
+        a['mu_pts'] *= 1 + sg * h; a['mu_reb'] *= 1 + sg * h * 2 / 3; a['mu_ast'] *= 1 + sg * h * 2 / 3
     a['opp'] = opp
     return a
 
