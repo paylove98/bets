@@ -117,6 +117,9 @@ def main():
                 for tm, lst in zip(g['teams'], g['lists']):
                     if RW.get(tm, tm) == m['from'] and all(M.norm(x[0]) != k for x in lst):
                         lst.append([m['player'], 'Out', f"traded to {m['to']} {m['date']}"]); print('roster move applied:', m['player'], 'out for', m['from'])
+            # no games yet for the new team: carry his history over, so the new team's projection includes him
+            if len(mine) and (mine.team == m['to']).sum() == 0:
+                M.ARRIVALS.setdefault(m['to'], []).append((k, m['from'])); print('roster move applied:', m['player'], 'projected for', m['to'], 'from his', m['from'], 'history')
     R = project(a.date, lineups, json.loads(a.spreads), b, t)
     cw = DATA / 'backtests' / 'nba_correction.json'
     if cw.exists():   # correction layer (kept because it improved held-out log loss; see docs/BACKTEST.md)

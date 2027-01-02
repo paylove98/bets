@@ -91,7 +91,7 @@ class NFLReasons:
         if pd.notna(sp) and abs(sp) >= 6 and market in ('rec', 'ryd', 'rush'):
             fav = sp > 0
             out.append(f"{team} {'favoured' if fav else 'underdog'} by {abs(sp):g}: expect {'fewer passes, more runs' if fav else 'more passes'}")
-        if bool(p.get('qb_backup', False)): out.append(f"{p.get('qb', 'backup QB')} at quarterback")
+        if str(p.get('qb_backup', False)).strip().lower() in ('true', '1'): out.append(f"backup QB {p.get('qb', '')} starts")
         col = {'rec': 'rec', 'ryd': 'ryd', 'rush': 'rush'}.get(market)
         if col and threshold is not None and f'{col}_mid' in p:
             try:

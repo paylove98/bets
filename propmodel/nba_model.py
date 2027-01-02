@@ -16,6 +16,7 @@ P = dict(decay=0.95, min_decay=0.80, k_rate=80.0, k_opp=15.0, absorb=0.8, cap=40
          home_adv=0.0,       # Jan 2 test: >0 home players x(1+h) points, x(1+2h/3) reb/ast; away the reverse
          pos_opp=0.0)        # Jan 2 test: >0 redistributes the opponent factor by position group (guards/forwards/centres), k = pseudo-games
 PRIOR = {}   # key -> last-season per-minute rates, set by set_prior(); empty = league prior for everyone
+ARRIVALS = {}   # new team -> [(key, old team)]: traded players with no games for the new team yet (data/roster_moves.json)
 
 def set_prior(prev_box):
     """Last-season per-minute rates for each player, shrunk toward the positional league rate (k_rate minutes)."""
@@ -118,6 +119,10 @@ def pos_mult(g, s):
 def project_team(b, team, opp, asof, tabs, out=(), active=None, starters=(), b2b=False, spread=None, home=None):
     """out: names ruled out; active: if given, the exact set of names who play (backtest); starters: confirmed starters."""
     d = player_base(b, team, asof)
+    for k, frm in ARRIVALS.get(team, []):   # a traded player's rates and minutes come from his old team until he plays for the new one
+        if d.empty or k not in set(d.key):
+            x = player_base(b, frm, asof); x = x[x.key == k].copy()
+            if len(x): x['team'] = team; x['recent'] = True; d = pd.concat([d, x], ignore_index=True)
     if d.empty: return d
     outk = {norm(n) for n in out}; stk = {norm(n) for n in starters}
     if active is not None:

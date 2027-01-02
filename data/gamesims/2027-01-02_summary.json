@@ -1,0 +1,32 @@
+[
+ {
+  "game": "WAS @ JAX",
+  "time": "16:30",
+  "away": 19.7598,
+  "home": 25.241,
+  "home_win": 0.6874,
+  "total": 45.0008,
+  "home_margin_line": 6.5,
+  "line_total": 43.5,
+  "p_over": 0.5488,
+  "qbs": {
+   "WAS": "Jayden Daniels",
+   "JAX": "Trevor Lawrence"
+  }
+ },
+ {
+  "game": "KC @ LAC",
+  "time": "20:00",
+  "away": 28.0416,
+  "home": 17.9085,
+  "home_win": 0.2042,
+  "total": 45.9501,
+  "home_margin_line": -7.0,
+  "line_total": 43.5,
+  "p_over": 0.5735,
+  "qbs": {
+   "KC": "Patrick Mahomes",
+   "LAC": "Justin Herbert"
+  }
+ }
+]

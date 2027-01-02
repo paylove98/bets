@@ -31,7 +31,13 @@ paired and clustered by game, logged in `data/backtests/registry.csv`, Holm-corr
     has wind for under a fifth of this season's games.
 12. **Player-specific spread** for NBA points (some players are streakier than the league-wide setting assumes).
 
+13. **Tracked lists look cautious**: NBA lists 115 of 230 against 97.2 expected (99th percentile) by Jan 2. The pick
+    rule requires the player's own history to agree with the model, which may select cases where the model is low.
+    Test a recalibration fitted on the lists' own history (clustered by game), scored on later nights only.
+
 ## Done (most recent first)
+- Jan 2: fixed two process errors: traded players now projected for their new team from old-team history
+  (data/roster_moves.json), and naming a usual starting QB no longer flags a backup QB penalty.
 - Jan 2: seven tests (home court, positional matchups both sports, minutes prior, back-to-back, snap trend, aDOT):
   none kept. Pick reasons added.
 - Dec 31: own last-season prior (adopted, model v8); five other candidates rejected (see registry).

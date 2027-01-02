@@ -55,7 +55,9 @@ def main():
             pl = pl[pl['last'].isin(recent) & elig & ~pl.out & (pl.pos != 'QB')].reset_index(drop=True)
             top_qb = f[(f.team == team) & (f.week >= week - 3) & (f.attempts > 0)].groupby('player_display_name').attempts.sum().sort_values(ascending=False)
             qb_name = qb_over.get(team, top_qb.index[0] if len(top_qb) else '')
-            qb_out = len(top_qb) > 0 and (M.norm(top_qb.index[0]) in outk or team in qb_over)
+            # backup = the usual starter (most attempts, last 3 weeks) is out, or --qb names someone else.
+            # Jan 2 fix: naming the usual starter with --qb used to flag him as a backup (catch rate x0.96, yards x0.94).
+            qb_out = len(top_qb) > 0 and (M.norm(top_qb.index[0]) in outk or (team in qb_over and M.norm(qb_over[team]) != M.norm(top_qb.index[0])))
             qbs[team] = nfl_qb.qb_adjust(pbp_full, f, team, qb_name)
             prep[team] = (opp, home, sp, imp, ti, pl, qb_name, qb_out)
         # weighted scenarios for questionable players (50% each); both teams share one game-script draw per simulated game
